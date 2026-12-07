@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["argot_macros", "argot_std", "checker", "examples/e1_ring", "examples/e2_wordcount", "examples/e3_handler"]
+
+# Argot semantics: overflow checks always on, traps abort (no unwinding, no recovery).
+[profile.dev]
+overflow-checks = true
+
+
+[profile.release]
+overflow-checks = true
+

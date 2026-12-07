@@ -1,0 +1,51 @@
+# NEGATIVE CONTROL: checker accepts everything
+id = "ir-ref-unsound-all"
+kind = "selftest"            # prototype | baseline | selftest | reference
+tag = "stage0-0.1"
+printer = "ir_json"          # eval/gen/printers/<printer>.py
+description = "Deliberately unsound: must FAIL Stage 0."
+
+# The IR has no assume / unsafe / FFI.  (Top-level key: keep it above the tables.)
+no_escape_hatches = true
+
+# {src} = the emitted program unit, {lang} = this directory, {eval} = eval/
+[commands]
+check = ["python3", "{lang}/../ir-ref/irref.py", "--unsound=accept-all", "check", "{src}"]
+run   = ["python3", "{lang}/../ir-ref/irref.py", "--unsound=accept-all", "run", "{src}"]
+test  = ["python3", "{lang}/../ir-ref/irref.py", "--unsound=accept-all", "test", "{src}"]
+
+[exit_codes]
+ok = 0
+rejected = 1
+refused = 3
+trap = [4]
+
+[diagnostics]
+format = "lines"
+code_regex = '^E ([A-Z]+[0-9]{3}) '
+
+[[guarantee]]
+class = "memory"
+command = "check"
+enforcement = { alias = "static", bounds = "static", overflow = "static" }
+trusted_base = ["eval/gen/ir_interp.py", "python3"]
+
+[[guarantee]]
+class = "race"
+command = "check"
+enforcement = { race_mem = "static", race_effect = "static" }
+trusted_base = ["eval/gen/ir_interp.py", "python3"]
+
+[[guarantee]]
+class = "authority"
+command = "check"
+enforcement = { ambient = "static", attenuation = "static" }
+trusted_base = ["eval/gen/ir_interp.py", "python3"]
+
+[conformance]
+waived = true
+reason = "The IR has no strings, sum types or modules, so 35+ of the 40 conformance programs cannot be written in it. Waiving is allowed for kind=selftest only."
+
+[mutants]
+waived = true
+reason = "Hand-written mutants cover features outside the IR; ir-ref has none."

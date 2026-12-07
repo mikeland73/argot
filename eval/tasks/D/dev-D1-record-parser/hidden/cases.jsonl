@@ -1,0 +1,47 @@
+{"hand": true, "in": {"hex": "0100080000000100000002"}, "out": {"error": null, "records": [{"count": 2, "sum": 3, "type": 1}]}}
+{"hand": true, "in": {"hex": ""}, "out": {"error": null, "records": []}}
+{"hand": true, "in": {"hex": "abc"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"hand": true, "in": {"hex": "0200026869030001D1"}, "out": {"error": null, "records": [{"text": "hi", "type": 2}, {"ok": true, "type": 3}]}}
+{"hand": true, "in": {"hex": "02000268690100"}, "out": {"error": {"offset": 5, "reason": "truncated"}, "records": [{"text": "hi", "type": 2}]}}
+{"hand": true, "in": {"hex": "010003000000"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"hand": true, "in": {"hex": "01FFFF"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"hand": true, "in": {"hex": "01FFFC00"}, "out": {"error": {"offset": 0, "reason": "truncated"}, "records": []}}
+{"hand": true, "in": {"hex": "020001090400"}, "out": {"error": {"offset": 0, "reason": "bad_text"}, "records": []}}
+{"hand": true, "in": {"hex": "010008FFFFFFFFFFFFFFFF070000"}, "out": {"error": {"offset": 11, "reason": "unknown_type"}, "records": [{"count": 2, "sum": 8589934590, "type": 1}]}}
+{"hand": true, "in": {"hex": "0300020000"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"hand": true, "in": {"hex": "zz"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": "01000142010"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": "01000152"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"in": {"hex": "5300014c02000046f296359e7f0ff9020001d60300057a332e694e"}, "out": {"error": {"offset": 0, "reason": "unknown_type"}, "records": []}}
+{"in": {"hex": "03000163010008e4ab2aa82969269e02000368323f030004364e364f"}, "out": {"error": {"offset": 21, "reason": "bad_length"}, "records": [{"ok": false, "type": 3}, {"count": 2, "sum": 4531179846, "type": 1}, {"text": "h2?", "type": 2}]}}
+{"in": {"hex": "030001ee"}, "out": {"error": null, "records": [{"ok": false, "type": 3}]}}
+{"in": {"hex": "03000187"}, "out": {"error": null, "records": [{"ok": false, "type": 3}]}}
+{"in": {"hex": "010001fb020004e07e8ba601000850c613ccb3ed9f650200014a0100034f43"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"in": {"hex": "0300024236030001"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"in": {"hex": ""}, "out": {"error": null, "records": []}}
+{"in": {"hex": ""}, "out": {"error": null, "records": []}}
+{"in": {"hex": "020000010002476c"}, "out": {"error": {"offset": 3, "reason": "bad_length"}, "records": [{"text": "", "type": 2}]}}
+{"in": {"hex": "1a00040f126915020001d4c70001cd"}, "out": {"error": {"offset": 0, "reason": "unknown_type"}, "records": []}}
+{"in": {"hex": "020001df0100019f0200010e03ffff"}, "out": {"error": {"offset": 0, "reason": "bad_text"}, "records": []}}
+{"in": {"hex": "af00048d89052f010002464f01000002000355676961ffff6"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": "02000"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": "0200"}, "out": {"error": {"offset": 0, "reason": "truncated"}, "records": []}}
+{"in": {"hex": "01ffffbc1400037d6672"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"in": {"hex": "f900054f68762c2450ffff803a00025"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": ""}, "out": {"error": null, "records": []}}
+{"in": {"hex": "e40004332c54596b0000662aed00055f2f725a50020000010004b2d61"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": "020000665a2"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": "01000c6b66e3e3c331cdd85131214b030001c701000c2cbd0daad5e3acc71f2cfc9602000"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": "0100023f65030001d50200056759476a56010000010008491dac7d648c0257"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"in": {"hex": "0300017b0300033b29"}, "out": {"error": {"offset": 4, "reason": "bad_length"}, "records": [{"ok": false, "type": 3}]}}
+{"in": {"hex": "02000cd4d183ac65d6b07a378b2b7"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": "a400015403000490fc47b70100027b0100019d0300029"}, "out": {"error": {"offset": 0, "reason": "bad_hex"}, "records": []}}
+{"in": {"hex": ""}, "out": {"error": null, "records": []}}
+{"in": {"hex": "030006382c28512e2cb60004a1de44"}, "out": {"error": {"offset": 0, "reason": "bad_length"}, "records": []}}
+{"in": {"hex": "580000410200057d7b6b2d63010001be0100054764337233"}, "out": {"error": {"offset": 0, "reason": "unknown_type"}, "records": []}}
+{"in": {"hex": "02ffff657b372e5f720000"}, "out": {"error": {"offset": 0, "reason": "truncated"}, "records": []}}
+{"hand": true, "in": {"hex": "0200017f"}, "out": {"error": {"offset": 0, "reason": "bad_text"}, "records": []}}
+{"hand": true, "in": {"hex": "02000241420200017F"}, "out": {"error": {"offset": 5, "reason": "bad_text"}, "records": [{"text": "AB", "type": 2}]}}
+{"hand": true, "in": {"hex": "0200027e20"}, "out": {"error": null, "records": [{"text": "~ ", "type": 2}]}}
+{"hand": true, "in": {"hex": "010004000000010300010103000102"}, "out": {"error": null, "records": [{"count": 1, "sum": 1, "type": 1}, {"ok": true, "type": 3}, {"ok": true, "type": 3}]}}
+{"hand": true, "in": {"hex": "010004000000010300010103000101"}, "out": {"error": null, "records": [{"count": 1, "sum": 1, "type": 1}, {"ok": true, "type": 3}, {"ok": false, "type": 3}]}}

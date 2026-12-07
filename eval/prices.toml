@@ -1,0 +1,22 @@
+# Frozen list-price table per model snapshot (evaluation.md section 2).
+# Dollars per million tokens; the four token classes are priced separately.
+#
+# PLACEHOLDER VALUES.  Every entry below is invented so the pipeline can be
+# exercised with the fake agent.  Before pre-registration replace them with
+# the vendors' published list prices for the pinned snapshots of P, Q, T, W
+# and re-run `python3 eval/prereg.py lock`.
+placeholder = true
+
+[models."fake-p"]
+role = "P (stand-in)"
+input_uncached = 3.00
+cache_write = 3.75
+cache_read = 0.30
+output = 15.00
+
+[models."fake-q"]
+role = "Q (stand-in)"
+input_uncached = 2.00
+cache_write = 2.50
+cache_read = 0.20
+output = 10.00

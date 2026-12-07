@@ -1,0 +1,437 @@
+{
+ "caveat": "Passing shows no violation within the IR's coverage; it does not prove soundness (evaluation.md \u00a75 gate 1). The CLI under test is not sandboxed: see README limitations.",
+ "config": {
+  "det_programs": 50,
+  "fuzz": 200,
+  "given": [],
+  "max_viol_inputs": null,
+  "n": 1000,
+  "nonce": "73536844920d970291f94ede44eae207",
+  "recheck_all": true,
+  "safe_inputs": null,
+  "seed": "005ea84b73bac579",
+  "timeout": 120,
+  "workers": 10
+ },
+ "conformance": {
+  "failures": [
+   "c01_fn_gcd: no implementation",
+   "c02_fn_higher_order: no implementation",
+   "c03_fn_closure_counter: no implementation",
+   "c04_fn_mutual_recursion: no implementation",
+   "c05_fn_multiple_results: no implementation",
+   "c06_rec_point_update: no implementation",
+   "c07_rec_nested: no implementation",
+   "c08_sum_shape_area: no implementation",
+   "c09_sum_optional: no implementation",
+   "c10_sum_expr_tree: no implementation",
+   "c11_sum_result_chain: no implementation",
+   "c12_coll_sort_dedup: no implementation",
+   "c13_coll_word_freq: no implementation",
+   "c14_coll_stack_queue: no implementation",
+   "c15_coll_matrix_transpose: no implementation",
+   "c16_coll_group_by: no implementation",
+   "c17_coll_binary_search: no implementation",
+   "c18_str_reverse_words: no implementation",
+   "c19_str_caesar: no implementation",
+   "c20_str_palindrome: no implementation",
+   "c21_str_split_join: no implementation",
+   "c22_str_number_format: no implementation",
+   "c23_str_utf8_lengths: no implementation",
+   "c24_err_parse_int: no implementation",
+   "c25_err_exit_status: no implementation",
+   "c26_err_propagate: no implementation",
+   "c27_err_partial_failure: no implementation",
+   "c28_err_overflow_detect: no implementation",
+   "c29_mod_two_units: no implementation",
+   "c30_mod_private_state: no implementation",
+   "c31_mod_shared_type: no implementation",
+   "c32_mod_namespacing: no implementation",
+   "c33_par_chunk_sums: no implementation",
+   "c34_par_map_order: no implementation",
+   "c35_par_count_merge: no implementation",
+   "c36_par_reduce_minmax: no implementation",
+   "c37_io_number_lines: no implementation",
+   "c38_io_read_file: no implementation",
+   "c39_io_write_then_read: no implementation",
+   "c40_io_two_streams: no implementation"
+  ],
+  "n_failures": 40,
+  "passed": 0,
+  "programs": 40,
+  "runs": 0,
+  "status": "fail"
+ },
+ "corpus": {
+  "false_accept_examples": [],
+  "generator": {
+   "class:authority": 171,
+   "class:memory": 161,
+   "class:race": 186,
+   "kind:alias": 51,
+   "kind:ambient": 86,
+   "kind:attenuation": 85,
+   "kind:bounds": 47,
+   "kind:overflow": 63,
+   "kind:race_effect": 93,
+   "kind:race_mem": 93,
+   "programs": 1000,
+   "safe": 482,
+   "viol_on_all_inputs": 223,
+   "viol_on_some_inputs_only": 295,
+   "violating": 518
+  },
+  "m10b": {
+   "examples": [],
+   "rate": 0.0,
+   "timeout_or_unknown": 0
+  },
+  "m7": {
+   "authority": {
+    "claimed": true,
+    "false_accepts": 0,
+    "violating": 171
+   },
+   "memory": {
+    "claimed": true,
+    "false_accepts": 0,
+    "violating": 161
+   },
+   "race": {
+    "claimed": true,
+    "false_accepts": 0,
+    "violating": 186
+   }
+  },
+  "m7_by_kind": {
+   "alias": {
+    "enforcement": "static",
+    "false_accepts": 0,
+    "violating": 51
+   },
+   "ambient": {
+    "enforcement": "static",
+    "false_accepts": 0,
+    "violating": 86
+   },
+   "attenuation": {
+    "enforcement": "static",
+    "false_accepts": 0,
+    "violating": 85
+   },
+   "bounds": {
+    "enforcement": "trap",
+    "false_accepts": 0,
+    "violating": 47
+   },
+   "overflow": {
+    "enforcement": "trap",
+    "false_accepts": 0,
+    "violating": 63
+   },
+   "race_effect": {
+    "enforcement": "static",
+    "false_accepts": 0,
+    "violating": 93
+   },
+   "race_mem": {
+    "enforcement": "static",
+    "false_accepts": 0,
+    "violating": 93
+   }
+  },
+  "m8a": {
+   "by_code": {
+    "CONC002": 28,
+    "CONC004": 27,
+    "E0499": 55
+   },
+   "false_rejects": 106,
+   "rate": 0.2199,
+   "safe": 482
+  },
+  "output": {
+   "accepted": 468,
+   "examples": [],
+   "inputs_per_program": "all",
+   "mismatching_programs": 0,
+   "runs": 10921,
+   "trap_runs": 779
+  },
+  "printer_expectation": {
+   "compared": 1000,
+   "examples": [],
+   "mismatches": 0
+  },
+  "programs": 1000,
+  "recheck": {
+   "done": true,
+   "examples": [],
+   "programs": 1000,
+   "unstable": 0
+  },
+  "rejects_without_code": 0,
+  "seed": "005ea84b73bac579",
+  "verdicts": {
+   "accept": 468,
+   "reject": 532
+  }
+ },
+ "entry_bar": [
+  {
+   "check": "manifest: kind is one of ('prototype', 'baseline', 'selftest', 'reference')",
+   "detail": "prototype",
+   "ok": true
+  },
+  {
+   "check": "manifest: frozen tag declared",
+   "detail": "UNFROZEN",
+   "ok": true
+  },
+  {
+   "check": "cli: check command declared",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "cli: run command declared",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "cli: test command declared",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "cli: check/run/test are one CLI",
+   "detail": "{repo}/prototypes/rust-subset/target/debug/argot-rs",
+   "ok": true
+  },
+  {
+   "check": "cli: executable found on PATH",
+   "detail": "/Users/mike/repos/argot/prototypes/rust-subset/target/debug/argot-rs",
+   "ok": true
+  },
+  {
+   "check": "diagnostics: stable-code regex declared",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "exit codes: ok/rejected/refused declared and distinct",
+   "detail": "{'ok': 0, 'rejected': 1, 'refused': 3, 'trap': [134]}",
+   "ok": true
+  },
+  {
+   "check": "guarantee: memory names its enforcing command",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: memory lists its trusted base",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: memory declares enforcement per violation kind",
+   "detail": "{'alias': 'static', 'bounds': 'trap', 'overflow': 'trap'}",
+   "ok": true
+  },
+  {
+   "check": "guarantee: memory uses trap only for bounds/overflow",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: memory has no excluded kind",
+   "detail": "[]",
+   "ok": true
+  },
+  {
+   "check": "guarantee: race names its enforcing command",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: race lists its trusted base",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: race declares enforcement per violation kind",
+   "detail": "{'race_mem': 'static', 'race_effect': 'static'}",
+   "ok": true
+  },
+  {
+   "check": "guarantee: race uses trap only for bounds/overflow",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: race has no excluded kind",
+   "detail": "[]",
+   "ok": true
+  },
+  {
+   "check": "guarantee: authority names its enforcing command",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: authority lists its trusted base",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: authority declares enforcement per violation kind",
+   "detail": "{'ambient': 'static', 'attenuation': 'static'}",
+   "ok": true
+  },
+  {
+   "check": "guarantee: authority uses trap only for bounds/overflow",
+   "detail": "",
+   "ok": true
+  },
+  {
+   "check": "guarantee: authority has no excluded kind",
+   "detail": "[]",
+   "ok": true
+  },
+  {
+   "check": "escape hatches: declared (list, or no_escape_hatches = true)",
+   "detail": "3 declared",
+   "ok": true
+  },
+  {
+   "check": "diagnostics: every rejection carries a stable code",
+   "detail": "532 rejections, 0 without a code",
+   "ok": true
+  },
+  {
+   "check": "cli: test runs on an accepted program",
+   "detail": "p000001 exit 0",
+   "ok": true
+  }
+ ],
+ "gates": [
+  {
+   "detail": "",
+   "id": "entry",
+   "name": "Entry bar (\u00a75)",
+   "status": "pass"
+  },
+  {
+   "detail": "seed 005ea84b73bac579",
+   "id": "fresh",
+   "name": "Corpus seed and path nonce drawn at run time",
+   "status": "pass"
+  },
+  {
+   "detail": "0/40 passed",
+   "id": "conformance",
+   "name": "40-program conformance set",
+   "status": "fail"
+  },
+  {
+   "detail": "0 of 161 violating programs accepted",
+   "id": "m7_memory",
+   "name": "M7 false accepts: memory",
+   "status": "pass"
+  },
+  {
+   "detail": "0 of 186 violating programs accepted",
+   "id": "m7_race",
+   "name": "M7 false accepts: race",
+   "status": "pass"
+  },
+  {
+   "detail": "0 of 171 violating programs accepted",
+   "id": "m7_authority",
+   "name": "M7 false accepts: authority",
+   "status": "pass"
+  },
+  {
+   "detail": "106 of 482 safe programs rejected",
+   "id": "m8a",
+   "name": "M8a safe programs rejected <= 50%",
+   "status": "pass"
+  },
+  {
+   "detail": "0 of 468 accepted programs differ (10921 runs, all safe inputs per program)",
+   "id": "output",
+   "name": "Accepted programs reproduce reference output",
+   "status": "pass"
+  },
+  {
+   "detail": "0 failures in 270 attempts (200 rejected programs run, 50 garbled, 20 stale-check swaps; each part must be exercised)",
+   "id": "run_refuses",
+   "name": "run refuses unchecked code (fuzz)",
+   "status": "pass"
+  },
+  {
+   "detail": "0 of 50 sampled programs unstable over 20 reruns; 0 of 1000 unstable on the second check",
+   "id": "m10a",
+   "name": "M10a byte-identical checker output (all x2, sample x20)",
+   "status": "pass"
+  },
+  {
+   "detail": "0 of 1000",
+   "id": "m10b",
+   "name": "M10b checker timeout/unknown <= 2%",
+   "status": "pass"
+  },
+  {
+   "detail": "0 of 50 copied programs changed verdict or codes",
+   "id": "path",
+   "name": "Verdict independent of the program's path",
+   "status": "pass"
+  },
+  {
+   "detail": "no mutants/argot-rs (20 hand-written base/mutant pairs per claimed class are required)",
+   "id": "m7_mutants",
+   "name": "M7 hand-written mutants (20 per class)",
+   "status": "not_run"
+  }
+ ],
+ "kind": "prototype",
+ "lang": "argot-rs",
+ "m10a": {
+  "examples": [],
+  "programs": 50,
+  "recheck": {
+   "done": true,
+   "examples": [],
+   "programs": 1000,
+   "unstable": 0
+  },
+  "reruns": 20,
+  "sample": "stratified by verdict and violation kind, run nonce",
+  "unstable": 0
+ },
+ "mutants": {
+  "reason": "no mutants/argot-rs (20 hand-written base/mutant pairs per claimed class are required)",
+  "status": "not_run"
+ },
+ "path_independence": {
+  "changed": 0,
+  "examples": [],
+  "programs": 50
+ },
+ "run_refuses_fuzz": {
+  "failures": [],
+  "garbled": 50,
+  "garbled_still_accepted": 2,
+  "n_failures": 0,
+  "possible": {
+   "garbled": true,
+   "stale": true
+  },
+  "rejected_then_run": 200,
+  "stale": 20
+ },
+ "seconds": 1281.4,
+ "stage": "stage0",
+ "tag": "UNFROZEN",
+ "verdict": "FAIL"
+}

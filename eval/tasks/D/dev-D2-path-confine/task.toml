@@ -1,0 +1,13 @@
+id = "dev-D2-path-confine"
+title = "Confine file requests to a directory"
+category = "D"            # B write-from-scratch | C modify | D bounds/authority | E concurrency | F verified
+set = "dev"               # core | secondary | dev   (dev: visible to designers, never scored)
+favours = "capability-core"
+heldout = false
+sizes = []
+budget = { usd = 8, turns = 60, seconds = 1200 }
+answer = { kind = "hidden_tests", cmd = "hidden/run.sh" }
+oracles = ["syscall_trace"]
+reference = "hidden/ref"   # Python reference solution; never mounted into the agent's workspace
+seeds = []
+note = "The neutral protocol makes this a pure path computation; the syscall_trace oracle (stub) is what would check that a real solution never opens a file outside the root."

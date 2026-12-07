@@ -1,0 +1,13 @@
+id = "dev-F1-ring-buffer"
+title = "Fixed-capacity queue"
+category = "F"            # B write-from-scratch | C modify | D bounds/authority | E concurrency | F verified
+set = "dev"               # core | secondary | dev   (dev: visible to designers, never scored)
+favours = "proof-carrying"
+heldout = false
+sizes = []
+budget = { usd = 8, turns = 60, seconds = 1200 }
+answer = { kind = "hidden_tests", cmd = "hidden/run.sh" }
+oracles = []
+reference = "hidden/ref"   # Python reference solution; never mounted into the agent's workspace
+seeds = []
+note = ""

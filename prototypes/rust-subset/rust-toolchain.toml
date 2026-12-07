@@ -1,0 +1,7 @@
+# Pinned to the nightly installed in the devbox environment:
+#   rustc 1.102.0-nightly (852931e6d 2026-12-01)
+# rustup only honours this file when the working directory is inside
+# prototypes/rust-subset; from the repo root use `cargo +nightly`.
+[toolchain]
+channel = "nightly"
+components = ["rustc-dev", "rust-src", "llvm-tools"]

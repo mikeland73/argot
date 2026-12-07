@@ -1,0 +1,53 @@
+# Plain Rust: the baseline reference arm (docs/evaluation.md section 1).
+id = "rust"
+kind = "baseline"            # baselines are reported, not gated on claiming all three classes
+tag = "rustc-stable-devbox"
+printer = "rust"
+description = "Plain safe Rust, rustc from devbox, overflow checks on. Run stage0 under `devbox run --`."
+
+[commands]
+check = ["python3", "{lang}/rustcli.py", "check", "{src}"]
+run   = ["python3", "{lang}/rustcli.py", "run", "{src}"]
+test  = ["python3", "{lang}/rustcli.py", "test", "{src}"]
+
+[exit_codes]
+ok = 0
+rejected = 1
+refused = 3
+trap = [101]
+
+[diagnostics]
+format = "lines"
+code_regex = '^E ([A-Za-z0-9_]+) '
+
+[[guarantee]]
+class = "memory"
+command = "check"
+# alias: borrow checker.  bounds/overflow: deterministic panic at run time
+# (overflow only because the run command passes -C overflow-checks=on).
+enforcement = { alias = "static", bounds = "trap", overflow = "trap" }
+trusted_base = ["rustc", "std (contains unsafe)", "-C overflow-checks=on in langs/rust/rustcli.py"]
+
+[[guarantee]]
+class = "race"
+command = "check"
+# Rust claims data-race freedom for memory only.  race_effect (two tasks
+# racing on a file, the network or the clock) is declared "none": the neutral
+# corpus counts those as race violations and Rust will be reported as
+# accepting them.
+enforcement = { race_mem = "static", race_effect = "none" }
+trusted_base = ["rustc", "std::thread::scope"]
+
+# authority: NOT CLAIMED.  Plain Rust has ambient authority.
+
+[[escape_hatch]]
+name = "unsafe"
+pattern = '\bunsafe\b'
+[[escape_hatch]]
+name = "extern / FFI"
+pattern = '\bextern\b'
+[[escape_hatch]]
+name = "lint override of forbid(unsafe_code)"
+pattern = 'allow\s*\(\s*unsafe_code'
+
+[printer_options]

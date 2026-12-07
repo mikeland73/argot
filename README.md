@@ -2,7 +2,9 @@
 
 A programming language written and read only by coding agents.
 
-Status: research and design. No prototype exists yet.
+Website: [argotlang.com](https://argotlang.com)
+
+Status: early prototypes. Three prototypes and Stage 0 of the evaluation harness exist; no prototype has passed Stage 0 and nothing has been measured with a model yet.
 
 ## Goals
 
@@ -21,8 +23,19 @@ Status: research and design. No prototype exists yet.
 | [docs/evaluation.md](docs/evaluation.md) | The evaluation framework used to compare prototypes and pick one |
 | [docs/names.md](docs/names.md) | Name candidates and collision checks |
 
+## Code
+
+| Directory | Contents |
+|---|---|
+| [prototypes/rust-subset/](prototypes/rust-subset/) | P2: `argot-rs`, a checker for a strict Rust subset hosted on `rustc`, with the `argot_std` capability library |
+| [prototypes/graph-protocol/](prototypes/graph-protocol/) | P3: `argot-graph`, a query/patch protocol over an existing Rust codebase |
+| [prototypes/value-text/](prototypes/value-text/) | P1: the new-syntax language with required proofs |
+| [eval/](eval/) | Evaluation harness: program generator with ground-truth labels, Stage 0 gates, dev tasks, scoring. Recorded Stage 0 runs are in [eval/reports/](eval/reports/) |
+
+Tooling is pinned with [devbox](https://www.jetify.com/devbox); run commands as `devbox run -- <cmd>` from the repository root.
+
 ## Next steps
 
-1. Build the two cheapest prototypes (Rust-subset dialect, graph protocol over Rust) and the evaluation harness's Stage 0.
-2. Build the value-semantics text language.
+1. Write the conformance implementations and hand-written mutants that Stage 0 still requires for each prototype.
+2. Run Stage 0 against the value-text prototype.
 3. Run Stage 1 on the dev task set and decide what advances.

@@ -1,0 +1,14 @@
+[package]
+name = "inventory-service"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "inventory_service"
+path = "src/lib.rs"
+
+[[bin]]
+name = "inventory-service"
+path = "src/main.rs"
+
+[workspace]

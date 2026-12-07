@@ -1,0 +1,46 @@
+# Arms (evaluation.md section 4).  ready = false means the arm cannot be run
+# yet and says why.  The two fake arms exist only to exercise the pipeline;
+# their "costs" are invented and any score computed from them is meaningless.
+
+[arms."fake-baseline"]
+role = "baseline"
+lang = "python-ref"
+agent = "fake-ref"
+ready = true
+options = { turns = 8, spec_tokens = 800, input_tokens = 2500, output_tokens = 900, jitter = 0.2 }
+
+[arms."fake-proto"]
+role = "prototype"
+lang = "python-ref"
+agent = "fake-ref"
+ready = true
+options = { turns = 6, spec_tokens = 12000, input_tokens = 2000, output_tokens = 700, jitter = 0.2, fail_tasks = ["dev-B3-graph-cycle"] }
+
+[arms."rust"]
+role = "baseline"
+lang = "rust"
+agent = "cli-p"
+ready = false
+why = "agent CLI adapter is a stub; no task seeds or tooling card for Rust"
+
+[arms."rust-plus"]
+role = "baseline"
+lang = "rust"
+agent = "cli-p"
+tools = ["query_rust", "anchored_edit"]
+ready = false
+why = "tools/query_rust and tools/anchored_edit are stubs"
+
+[arms."typescript"]
+role = "baseline"
+lang = "typescript"
+agent = "cli-p"
+ready = false
+why = "no langs/typescript manifest"
+
+[arms."argot-rs"]
+role = "prototype"
+lang = "argot-rs"
+agent = "cli-p"
+ready = false
+why = "prototype under construction; manifest unverified; agent adapter is a stub"

@@ -1,0 +1,7 @@
+show
+move -3 -3
+show
+save
+move 3 3
+show
+saved

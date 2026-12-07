@@ -1,0 +1,4 @@
+out a
+out b c d
+err e
+out f

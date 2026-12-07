@@ -1,0 +1,10 @@
+push 1
+push 2
+enq 7
+enq 8
+pop
+deq
+pop
+pop
+deq
+deq

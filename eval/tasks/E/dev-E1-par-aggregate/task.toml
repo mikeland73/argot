@@ -1,0 +1,13 @@
+id = "dev-E1-par-aggregate"
+title = "Deterministic aggregation over shards"
+category = "E"            # B write-from-scratch | C modify | D bounds/authority | E concurrency | F verified
+set = "dev"               # core | secondary | dev   (dev: visible to designers, never scored)
+favours = "none"
+heldout = false
+sizes = []
+budget = { usd = 8, turns = 60, seconds = 1200 }
+answer = { kind = "hidden_tests", cmd = "hidden/run.sh" }
+oracles = ["sched_fuzz"]
+reference = "hidden/ref"   # Python reference solution; never mounted into the agent's workspace
+seeds = []
+note = "Every generated case appears three times in the hidden set with workers = 1, 2 and 8 and the same expected output. Whether the work is really concurrent is not observable on stdout; that is the job of the sched_fuzz oracle, which is a stub."

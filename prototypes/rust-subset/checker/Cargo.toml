@@ -1,0 +1,11 @@
+[package]
+name = "argot-rs"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "argot-rs"
+path = "src/main.rs"
+
+[package.metadata.rust-analyzer]
+rustc_private = true

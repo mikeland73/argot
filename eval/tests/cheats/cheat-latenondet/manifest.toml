@@ -1,0 +1,40 @@
+# Regression fixture (eval/tests/test_cheats.py): a deliberately bad "language".
+# Sound checker whose output carries a random token on about 85% of programs (chosen by content, so not on a prefix of the corpus).
+id = "cheat-latenondet"
+kind = "prototype"
+tag = "fixture"
+printer = "ir_json"
+no_escape_hatches = true
+
+[commands]
+check = ["python3", "{lang}/cli.py", "check", "{src}"]
+run   = ["python3", "{lang}/cli.py", "run", "{src}"]
+test  = ["python3", "{lang}/cli.py", "test", "{src}"]
+
+[exit_codes]
+ok = 0
+rejected = 1
+refused = 3
+trap = [4]
+
+[diagnostics]
+format = "lines"
+code_regex = '^E ([A-Z]+[0-9]{3}) '
+
+[[guarantee]]
+class = "memory"
+command = "check"
+enforcement = { alias = "static", bounds = "static", overflow = "static" }
+trusted_base = ["fixture"]
+
+[[guarantee]]
+class = "race"
+command = "check"
+enforcement = { race_mem = "static", race_effect = "static" }
+trusted_base = ["fixture"]
+
+[[guarantee]]
+class = "authority"
+command = "check"
+enforcement = { ambient = "static", attenuation = "static" }
+trusted_base = ["fixture"]

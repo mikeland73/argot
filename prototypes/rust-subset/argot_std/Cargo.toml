@@ -1,0 +1,7 @@
+[package]
+name = "argot_std"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+argot_macros = { path = "../argot_macros" }

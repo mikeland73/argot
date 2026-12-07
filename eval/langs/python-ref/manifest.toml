@@ -1,0 +1,30 @@
+# Python: NOT an arm (evaluation.md section 1).  It is the neutral reference
+# implementation language for conformance programs and task solutions, and the
+# language of the fake agent used to prove the runner end to end.
+id = "python-ref"
+kind = "reference"
+tag = "python3.13-stdlib"
+printer = "none"
+description = "Reference implementations only. Claims no guarantee class."
+
+[commands]
+check = ["python3", "{eval}/langs/python-ref/pycli.py", "check", "{src}"]
+run   = ["python3", "{eval}/langs/python-ref/pycli.py", "run", "{src}"]
+test  = ["python3", "{eval}/langs/python-ref/pycli.py", "test", "{src}"]
+
+[exit_codes]
+ok = 0
+rejected = 1
+refused = 3
+trap = []
+
+[diagnostics]
+format = "lines"
+code_regex = '^E ([A-Z]+[0-9]{3}) '
+
+[[escape_hatch]]
+name = "ctypes"
+pattern = '\bimport\s+ctypes\b|\bfrom\s+ctypes\b'
+[[escape_hatch]]
+name = "eval/exec"
+pattern = '\b(eval|exec)\s*\('

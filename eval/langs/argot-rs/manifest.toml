@@ -1,0 +1,59 @@
+# Argot Rust-subset dialect (P2, docs/designs/familiar-host.md).
+# The CLI is the prototype's own binary, prototypes/rust-subset/target/debug/argot-rs
+# (build it first: devbox run -- cargo +nightly build --manifest-path
+# prototypes/rust-subset/Cargo.toml).  It needs cargo and the nightly toolchain
+# on PATH, so run Stage 0 under `devbox run --`.
+id = "argot-rs"
+kind = "prototype"
+tag = "UNFROZEN"
+printer = "argot_rs"
+description = "Strict Rust subset + argot_std capabilities + typed allowlist checker."
+
+[commands]
+check = ["{repo}/prototypes/rust-subset/target/debug/argot-rs", "check", "{src}"]
+run   = ["{repo}/prototypes/rust-subset/target/debug/argot-rs", "run", "{src}"]
+test  = ["{repo}/prototypes/rust-subset/target/debug/argot-rs", "test", "{src}"]
+
+[exit_codes]
+ok = 0
+rejected = 1
+refused = 3
+trap = [134]                 # run builds with -C panic=abort: a trap is SIGABRT, reported as 134
+
+[diagnostics]
+format = "lines"
+code_regex = '^E ([A-Z]+[0-9]{3,4}|INTERNAL) '
+
+[[guarantee]]
+class = "memory"
+command = "check"
+enforcement = { alias = "static", bounds = "trap", overflow = "trap" }
+trusted_base = ["rustc", "argot-rs typed checker", "unsafe inside std", "argot_std"]
+
+[[guarantee]]
+class = "race"
+command = "check"
+enforcement = { race_mem = "static", race_effect = "static" }
+trusted_base = ["rustc", "argot-rs typed checker", "argot_std::par_map", "Sync split of capability types"]
+
+[[guarantee]]
+class = "authority"
+command = "check"
+enforcement = { ambient = "static", attenuation = "static" }
+trusted_base = ["rustc", "argot-rs typed allowlist and its effect labels", "argot_std::root only in main"]
+
+[[escape_hatch]]
+name = "unsafe"
+pattern = '\bunsafe\b'
+[[escape_hatch]]
+name = "extern / FFI"
+pattern = '\bextern\b'
+[[escape_hatch]]
+name = "root() outside main (also CAP001 in the checker)"
+pattern = '\broot\s*\(\s*\)'
+scope = "outside-main"       # informational; the scan flags every hit for review
+
+[printer_options]
+# "stdin": main reads the input vector through Console::read_line, so every
+# program is judged on all 25 vectors.  "const" bakes one vector into main.
+inputs = "stdin"

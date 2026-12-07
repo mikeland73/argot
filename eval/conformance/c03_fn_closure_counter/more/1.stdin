@@ -1,0 +1,6 @@
+new x 3
+next x
+new y -1
+next y
+next y
+next x

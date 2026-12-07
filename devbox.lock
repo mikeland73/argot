@@ -1,0 +1,144 @@
+{
+  "lockfile_version": "1",
+  "packages": {
+    "github:NixOS/nixpkgs/nixpkgs-unstable": {
+      "last_modified": "2026-11-22T18:15:35Z",
+      "resolved": "github:NixOS/nixpkgs/619c39f6eac5d1ed6b8f073a9414baf7034b2356?lastModified=1795371335&narHash=sha256-oa2P5WZer1A4wuhatl92JyHHEjrrOdIyuvTuI5LUi9Q%3D"
+    },
+    "libiconv@latest": {
+      "last_modified": "2026-11-23T13:34:36Z",
+      "resolved": "github:NixOS/nixpkgs/332be32d7d0c4a8958a51915e145e99171b16107#libiconv",
+      "source": "devbox-search",
+      "version": "115.100.1",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/j79ib8jw7p73431fxkx7n9590h4kb0gx-libiconv-115.100.1",
+              "default": true
+            },
+            {
+              "name": "dev",
+              "path": "/nix/store/z0rf8pclb4ia2rc1q85v04ibj65gd5mf-libiconv-115.100.1-dev"
+            }
+          ],
+          "store_path": "/nix/store/j79ib8jw7p73431fxkx7n9590h4kb0gx-libiconv-115.100.1"
+        }
+      }
+    },
+    "rustup@latest": {
+      "last_modified": "2026-11-30T15:28:41Z",
+      "plugin_version": "0.0.1",
+      "resolved": "github:NixOS/nixpkgs/19160084b0cc42000496021458929aa1b5c34f81#rustup",
+      "source": "devbox-search",
+      "version": "1.29.3",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/b2q3h1wpyrbf1bvh7kv12gr66d33vxq6-rustup-1.29.3",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/b2q3h1wpyrbf1bvh7kv12gr66d33vxq6-rustup-1.29.3"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/p9mv6r9d55yr2g52j584nrd6djs5mdz1-rustup-1.29.3",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/p9mv6r9d55yr2g52j584nrd6djs5mdz1-rustup-1.29.3"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/b1l76avb83kpmns75qagycmmhvmhfv9w-rustup-1.29.3",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/b1l76avb83kpmns75qagycmmhvmhfv9w-rustup-1.29.3"
+        }
+      }
+    },
+    "z3@latest": {
+      "last_modified": "2026-11-30T15:28:41Z",
+      "resolved": "github:NixOS/nixpkgs/19160084b0cc42000496021458929aa1b5c34f81#z3",
+      "source": "devbox-search",
+      "version": "5.4.1",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/di5m3vfgxrgcs0d536jh73245l2b3zcz-z3-5.4.1",
+              "default": true
+            },
+            {
+              "name": "dev",
+              "path": "/nix/store/99fk3rkkrka0m6xjxz5gyn4mja6q7arw-z3-5.4.1-dev"
+            },
+            {
+              "name": "lib",
+              "path": "/nix/store/s13faxz24wxk8ysvxyzl9kpjzif4zkzn-z3-5.4.1-lib"
+            },
+            {
+              "name": "python",
+              "path": "/nix/store/z05awjcpnw2xkqy3lamgw83zmkphalik-z3-5.4.1-python"
+            }
+          ],
+          "store_path": "/nix/store/di5m3vfgxrgcs0d536jh73245l2b3zcz-z3-5.4.1"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/7q8ichyl4dwbgn3651khy25lnizaa1xv-z3-5.4.1",
+              "default": true
+            },
+            {
+              "name": "dev",
+              "path": "/nix/store/043f8yv6jmvdmz03dis6yi5kyay0w7mm-z3-5.4.1-dev"
+            },
+            {
+              "name": "lib",
+              "path": "/nix/store/5rskg8c4a4i4mj113cmw9bz00yvg8k3f-z3-5.4.1-lib"
+            },
+            {
+              "name": "python",
+              "path": "/nix/store/9yj2nhi5ihjrf8yv3z15lvhnp5lb2dhv-z3-5.4.1-python"
+            }
+          ],
+          "store_path": "/nix/store/7q8ichyl4dwbgn3651khy25lnizaa1xv-z3-5.4.1"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/7gr23wfvjkkp32rj75z8gph471mf7wcn-z3-5.4.1",
+              "default": true
+            },
+            {
+              "name": "dev",
+              "path": "/nix/store/ar67fphawgldd5k6m7mz9qpy3n9nf9z3-z3-5.4.1-dev"
+            },
+            {
+              "name": "lib",
+              "path": "/nix/store/l0xs2748caxpzb00nn0zdngjyf2lv8k6-z3-5.4.1-lib"
+            },
+            {
+              "name": "python",
+              "path": "/nix/store/0hffs7mrrv17qz80m4ymj035sccs1jiq-z3-5.4.1-python"
+            }
+          ],
+          "store_path": "/nix/store/7gr23wfvjkkp32rj75z8gph471mf7wcn-z3-5.4.1"
+        }
+      }
+    }
+  }
+}

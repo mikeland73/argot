@@ -1,0 +1,7 @@
+new a 2
+new b 10
+next a
+next a
+next b
+next a
+next b

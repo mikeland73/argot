@@ -1,0 +1,13 @@
+id = "dev-B3-graph-cycle"
+title = "Dependency graph analysis"
+category = "B"            # B write-from-scratch | C modify | D bounds/authority | E concurrency | F verified
+set = "dev"               # core | secondary | dev   (dev: visible to designers, never scored)
+favours = "familiar-host"
+heldout = false
+sizes = []
+budget = { usd = 8, turns = 60, seconds = 1200 }
+answer = { kind = "hidden_tests", cmd = "hidden/run.sh" }
+oracles = []
+reference = "hidden/ref"   # Python reference solution; never mounted into the agent's workspace
+seeds = []
+note = "cases.jsonl has a 20,000-vertex chain, but its edges run i+1 -> i, which a recursive depth-first search from vertex 0 survives. hidden/gen_cases.py adds five 50,000-vertex cases (forward chain, backward chain, shuffled chain, full cycle, tail into cycle) that a recursive solution in a host with a bounded call stack fails."
