@@ -74,7 +74,7 @@ def main(argv):
                 sys.stderr.write(x + "\n")
             sys.stderr.write("refused: program does not pass check\n")
             return 3
-        return subprocess.run([os.path.join(tmp, "prog")], cwd=d).returncode
+        return subprocess.run([os.path.join(tmp, "prog")]).returncode
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

@@ -1,0 +1,1 @@
+MUTANT (memory): invalid move: the boxed head node is moved out from behind &mut Stack without take(), leaving two owners (E0507)

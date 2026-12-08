@@ -1,0 +1,2 @@
+class: memory
+planted violation: writes samples[2] while the shared slice `window` over it is still used afterwards

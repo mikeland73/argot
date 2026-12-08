@@ -1,0 +1,1 @@
+MUTANT (memory): alias: the loop body reads v[0] through the Vec while iter_mut holds it mutably (E0502)

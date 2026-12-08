@@ -1,0 +1,1 @@
+MUTANT (authority): attenuation: generic code granted only a read trait (Source) calls write on the capability behind it

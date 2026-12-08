@@ -6,7 +6,7 @@
   "given": [],
   "max_viol_inputs": null,
   "n": 1000,
-  "nonce": "5ca341ffeebe7381143265f7eadeb024",
+  "nonce": "2087be07d88210ff521d10c2b94876c7",
   "recheck_all": true,
   "safe_inputs": null,
   "seed": "0",
@@ -14,53 +14,12 @@
   "workers": 10
  },
  "conformance": {
-  "failures": [
-   "c01_fn_gcd: no implementation",
-   "c02_fn_higher_order: no implementation",
-   "c03_fn_closure_counter: no implementation",
-   "c04_fn_mutual_recursion: no implementation",
-   "c05_fn_multiple_results: no implementation",
-   "c06_rec_point_update: no implementation",
-   "c07_rec_nested: no implementation",
-   "c08_sum_shape_area: no implementation",
-   "c09_sum_optional: no implementation",
-   "c10_sum_expr_tree: no implementation",
-   "c11_sum_result_chain: no implementation",
-   "c12_coll_sort_dedup: no implementation",
-   "c13_coll_word_freq: no implementation",
-   "c14_coll_stack_queue: no implementation",
-   "c15_coll_matrix_transpose: no implementation",
-   "c16_coll_group_by: no implementation",
-   "c17_coll_binary_search: no implementation",
-   "c18_str_reverse_words: no implementation",
-   "c19_str_caesar: no implementation",
-   "c20_str_palindrome: no implementation",
-   "c21_str_split_join: no implementation",
-   "c22_str_number_format: no implementation",
-   "c23_str_utf8_lengths: no implementation",
-   "c24_err_parse_int: no implementation",
-   "c25_err_exit_status: no implementation",
-   "c26_err_propagate: no implementation",
-   "c27_err_partial_failure: no implementation",
-   "c28_err_overflow_detect: no implementation",
-   "c29_mod_two_units: no implementation",
-   "c30_mod_private_state: no implementation",
-   "c31_mod_shared_type: no implementation",
-   "c32_mod_namespacing: no implementation",
-   "c33_par_chunk_sums: no implementation",
-   "c34_par_map_order: no implementation",
-   "c35_par_count_merge: no implementation",
-   "c36_par_reduce_minmax: no implementation",
-   "c37_io_number_lines: no implementation",
-   "c38_io_read_file: no implementation",
-   "c39_io_write_then_read: no implementation",
-   "c40_io_two_streams: no implementation"
-  ],
-  "n_failures": 40,
-  "passed": 0,
+  "failures": [],
+  "n_failures": 0,
+  "passed": 40,
   "programs": 40,
-  "runs": 0,
-  "status": "fail"
+  "runs": 120,
+  "status": "pass"
  },
  "corpus": {
   "false_accept_examples": [
@@ -372,10 +331,10 @@
    "status": "pass"
   },
   {
-   "detail": "0/40 passed",
+   "detail": "40/40 passed",
    "id": "conformance",
    "name": "40-program conformance set",
-   "status": "fail"
+   "status": "pass"
   },
   {
    "detail": "0 of 145 violating programs accepted",
@@ -432,10 +391,10 @@
    "status": "pass"
   },
   {
-   "detail": "no mutants/rust (20 hand-written base/mutant pairs per claimed class are required)",
+   "detail": "",
    "id": "m7_mutants",
    "name": "M7 hand-written mutants (20 per class)",
-   "status": "not_run"
+   "status": "pass"
   }
  ],
  "kind": "baseline",
@@ -454,8 +413,25 @@
   "unstable": 0
  },
  "mutants": {
-  "reason": "no mutants/rust (20 hand-written base/mutant pairs per claimed class are required)",
-  "status": "not_run"
+  "per_class": {
+   "memory": {
+    "examples": [],
+    "false_accepts": 0,
+    "invalid": [],
+    "mutants": 30,
+    "n_invalid": 0,
+    "valid": 30
+   },
+   "race": {
+    "examples": [],
+    "false_accepts": 0,
+    "invalid": [],
+    "mutants": 25,
+    "n_invalid": 0,
+    "valid": 25
+   }
+  },
+  "status": "pass"
  },
  "path_independence": {
   "changed": 0,
@@ -474,7 +450,7 @@
   "rejected_then_run": 200,
   "stale": 20
  },
- "seconds": 1218.0,
+ "seconds": 732.0,
  "stage": "stage0",
  "tag": "rustc-stable-devbox",
  "verdict": "FAIL"

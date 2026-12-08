@@ -1,0 +1,2 @@
+class: memory
+planted violation: keeps a reference to scores[0] alive across push(), which may reallocate the buffer

@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks increment one unsynchronised global `static mut` counter (write-write data race, lost updates)

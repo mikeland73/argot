@@ -1,0 +1,2 @@
+class: race
+planted violation: the two slices handed to the sorting tasks overlap at index mid

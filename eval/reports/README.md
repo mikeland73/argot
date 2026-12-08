@@ -1,5 +1,14 @@
 # Stage 0 against the real toolchains (integration run)
 
+> **Update, 2026-12-07.** The `stage0-*.{md,json}` files in this directory were re-recorded after
+> conformance implementations and mutant pairs were written and after four adversarial rounds
+> changed the argot-rs checker and `argot_std`. Current results: `argot-rs` **PASS**
+> (seed b6305052cf57c73f; conformance 40/40; 0 false accepts in 168 / 180 / 162 memory / race /
+> authority violators; 112 of 490 safe programs rejected; mutants pass). `rust` FAIL on the race
+> gate only (62 of 170, all `race_effect`, which Rust does not claim); conformance 40/40, mutants
+> pass. The table and investigation notes below describe the first integration run and are kept
+> as history.
+
 Files: `stage0-rust.{md,json}` and `stage0-argot-rs.{md,json}` are the harness's own
 report and result for the runs below, copied by `stage0.py --record`.
 

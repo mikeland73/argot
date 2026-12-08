@@ -1,0 +1,2 @@
+class: memory
+planted violation: calls a &mut self method while iterating over self.prices (shared and mutable alias of self)

@@ -1,0 +1,1 @@
+MUTANT (memory): dangling reference: `key` borrows from a temporary String that is freed at the end of the statement, then is read (E0716)

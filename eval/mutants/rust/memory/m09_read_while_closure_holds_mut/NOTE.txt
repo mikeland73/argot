@@ -1,0 +1,2 @@
+class: memory
+planted violation: reads hits while the closure `record` still holds it mutably and is called afterwards

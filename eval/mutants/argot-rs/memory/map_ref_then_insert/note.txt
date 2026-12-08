@@ -1,0 +1,1 @@
+MUTANT (memory): alias: `old` borrows a value inside the BTreeMap, the map is inserted into, then `old` is read (E0502)

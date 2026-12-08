@@ -354,7 +354,7 @@ fn map_rustc(j: &J) -> (String, String, String) {
         return (
             "CONC004".into(),
             "a par_map task may capture only data and read-only capabilities (DirRead, TableRead); write and nondeterministic capabilities are not Sync (rule 5)".into(),
-            "attenuate before the par_map (`let ro = dir.read_only();`) and capture `&ro`; do sends, writes and clock reads in the parent, before or after par_map".into(),
+            "attenuate before the par_map (`let ro = dir.read_only();`) and capture `&ro`; do sends, writes, console output, clock reads and the choice of exit status in the parent, before or after par_map".into(),
         );
     }
     if has("par_map") && matches!(code.as_str(), "E0594" | "E0596" | "E0525" | "E0499" | "E0502" | "E0506" | "E0373" | "E0507") {
@@ -401,7 +401,7 @@ fn map_rustc(j: &J) -> (String, String, String) {
         );
     }
     if matches!(code.as_str(), "E0451" | "E0423" | "E0603" | "E0616" | "E0639")
-        && ["Declass", "Root", "Dir", "Net", "Clock", "Console", "Table", "Secret", "Untrusted"].iter().any(|n| has(n))
+        && ["Declass", "Root", "Dir", "Net", "Clock", "Console", "Exit", "Status", "Table", "Secret", "Untrusted"].iter().any(|n| has(n))
     {
         return (
             "CAP002".into(),
@@ -792,6 +792,15 @@ fn cmd_run(target: &str, test: bool) -> Result<ExitCode, String> {
         eprint!("{}", render_diags(&r));
         eprintln!("{}", status_line(&r));
         eprintln!("refused: the program does not pass `check`");
+        return Ok(ExitCode::from(3));
+    }
+    if !test && !has_main(&r.src) {
+        // `check` analysed the file as a library, because it has no `fn main`
+        // at the top level. Building it as a program would let rustc find an
+        // entry point that was never checked as one. Nothing is built.
+        eprintln!("E BUILD001 no `fn main` at the top level of the file");
+        eprintln!("rule: `run` executes a program; its entry point is the crate-root `fn main`, checked as such");
+        eprintln!("refused: the program has no entry point");
         return Ok(ExitCode::from(3));
     }
     if test {

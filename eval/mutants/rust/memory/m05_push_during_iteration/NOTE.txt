@@ -1,0 +1,2 @@
+class: memory
+planted violation: pushes onto queue while an iterator over queue is live (iterator invalidation)

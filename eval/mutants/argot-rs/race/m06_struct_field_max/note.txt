@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks write the field `stats.max` of a captured struct (lost update)

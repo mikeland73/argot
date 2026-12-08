@@ -1,0 +1,2 @@
+class: memory
+planted violation: the optional second &mut argument of rebalance() is the same Node as the first, giving the callee two live mutable handles to one object

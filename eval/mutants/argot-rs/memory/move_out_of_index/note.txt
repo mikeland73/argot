@@ -1,0 +1,1 @@
+MUTANT (memory): invalid move: a Vec<i32> row is moved out of grid[1] by indexing, leaving the grid owning freed storage (E0507)

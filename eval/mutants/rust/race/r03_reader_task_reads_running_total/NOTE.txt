@@ -1,0 +1,2 @@
+class: race
+planted violation: one task writes total while a sibling task reads it

@@ -1,0 +1,1 @@
+MUTANT (memory): alias: `log` is read while the closure `record`, which holds it mutably, is still in use (E0502)

@@ -1,0 +1,2 @@
+class: race
+planted violation: threads push into one Vec through Arc<RefCell<..>>: no lock, unsynchronised mutation

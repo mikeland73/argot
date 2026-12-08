@@ -1,0 +1,2 @@
+class: memory
+planted violation: passes the same Vec as both the &mut destination and the & source (alias; push invalidates the source iterator)

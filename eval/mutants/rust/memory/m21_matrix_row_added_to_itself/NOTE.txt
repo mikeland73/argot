@@ -1,0 +1,2 @@
+class: memory
+planted violation: the same matrix row is passed as both the &mut destination slice and the & source slice

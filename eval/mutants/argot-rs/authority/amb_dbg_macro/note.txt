@@ -1,0 +1,1 @@
+MUTANT (authority): ambient authority: dbg! writes to stderr from a pure function

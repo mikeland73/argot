@@ -1,0 +1,1 @@
+MUTANT (memory): alias: the &mut returned by slot() is still live while total() reads the same Vec (E0502)

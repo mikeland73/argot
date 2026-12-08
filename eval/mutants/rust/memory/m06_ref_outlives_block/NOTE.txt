@@ -1,0 +1,2 @@
+class: memory
+planted violation: hottest borrows from `filtered`, which is dropped at the end of the inner block

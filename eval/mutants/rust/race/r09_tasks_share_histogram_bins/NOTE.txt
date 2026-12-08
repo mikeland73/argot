@@ -1,0 +1,2 @@
+class: race
+planted violation: tasks index the whole histogram and tasks i and i+2 add to the same bin concurrently

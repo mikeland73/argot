@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks update a Mutex<u64> captured by reference and return the running total they observed

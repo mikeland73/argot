@@ -1,0 +1,1 @@
+MUTANT (race): two par_map tasks push into the captured Vec `long` (data race, schedule-dependent order)

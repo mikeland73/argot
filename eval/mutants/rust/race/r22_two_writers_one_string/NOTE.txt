@@ -1,0 +1,2 @@
+class: race
+planted violation: the spawned task and the spawning thread both append to `out` at the same time

@@ -1,0 +1,1 @@
+MUTANT (memory): dangling slice: `ext` borrows the tail of the String, the String is truncated, then `ext` is read (E0502)

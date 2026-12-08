@@ -1,0 +1,2 @@
+class: race
+planted violation: both scoped threads write through `left` (same half of the buffer) at the same time

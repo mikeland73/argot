@@ -1,0 +1,1 @@
+MUTANT (memory): use after move: `cfg` is moved into archive while `label` still borrows cfg.name, and `label` is read afterwards (E0505)

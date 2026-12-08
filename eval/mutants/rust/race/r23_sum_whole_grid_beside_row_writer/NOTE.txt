@@ -1,0 +1,2 @@
+class: race
+planted violation: one task writes row 0 through `head` while a sibling sums the whole grid, row 0 included

@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks assign the captured enum state `status` (write-write race on the overall verdict)

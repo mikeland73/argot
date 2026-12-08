@@ -1,0 +1,2 @@
+class: race
+planted violation: a plain bool `done` is written by the worker task and read by the watcher task with no synchronisation

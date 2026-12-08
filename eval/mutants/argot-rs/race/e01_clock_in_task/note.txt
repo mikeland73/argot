@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks read the Clock capability; each task's timestamp depends on the schedule

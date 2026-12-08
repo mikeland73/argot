@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks overwrite the captured `best` slot (check-then-write, last writer wins)

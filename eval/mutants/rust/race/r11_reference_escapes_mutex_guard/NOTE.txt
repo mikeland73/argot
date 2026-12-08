@@ -1,0 +1,2 @@
+class: race
+planted violation: keeps a reference into the Mutex-protected Vec after the guard is dropped, while another task pushes

@@ -1,0 +1,2 @@
+class: race
+planted violation: worker threads push to the routes Vec that all of them share through an Arc without a lock

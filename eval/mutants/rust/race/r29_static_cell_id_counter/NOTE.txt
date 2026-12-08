@@ -1,0 +1,2 @@
+class: race
+planted violation: a global Cell counter is read and written by several threads with no synchronisation

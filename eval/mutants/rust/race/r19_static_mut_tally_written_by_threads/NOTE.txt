@@ -1,0 +1,2 @@
+class: race
+planted violation: the byte tally is a plain `static mut` u64 that record(), called from two threads, updates with an unsynchronised +=

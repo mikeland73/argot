@@ -14,11 +14,11 @@ in devbox; `rust-toolchain.toml` pins the channel). Everything, including
 | Path | What |
 |---|---|
 | `argot_macros/` | proc-macro crate: no-op `#[requires] #[ensures] #[invariant] #[law] #[no_trap] #[parser]`. Each leaves a marker the checker finds after expansion. No dependencies. |
-| `argot_std/` | capabilities (`Dir`/`DirRead`, `Net`, `Clock`, `Console`, `Table`/`TableRead`, minted only by `root()`), `Secret<T, P>`, `Declass<P>`, `Untrusted<T>`, order-preserving `par_map` (a trapping task traps the call with the trap of the lowest failing index, one record). In-memory mock backends. `#![forbid(unsafe_code)]`. |
+| `argot_std/` | capabilities (`Dir`/`DirRead`, `Net`, `Clock`, `Console`, `Exit`, `Table`/`TableRead`, minted only by `root()`), `Status`, `Secret<T, P>`, `Declass<P>`, `Untrusted<T>`, order-preserving `par_map` (a trapping task traps the call with the trap of the lowest failing index, one record). `root().dir` is the real working directory, confined to it; the console is the real stdin / stdout / stderr; `Net`, `Clock`, `Table` and `Root::mem_dir()` are in-memory. `#![forbid(unsafe_code)]`. |
 | `checker/` | the `argot-rs` binary: CLI (`cli.rs`) and rustc driver (`main.rs`, `lex.rs`, `typed.rs`, `allow.rs`). |
 | `examples/e1_ring`, `e2_wordcount`, `e3_handler` | the design's E1-E3 as crates with a `main` and tests. |
-| `tests/exploits/` | 151 attack programs (S1-S7 from the review, plus memory / race / authority / secret-leak / invariant attacks; `x*` are the first adversarial reviewer's repros, `y01`-`y18` variants written while fixing them, `y19`-`y47` the repros and variants of the second adversarial round, `w01`-`w04` those of the third). Each names its expected code on an `// expect: REJECT CODE` line. Four attacks were on a wrong *report*, not a wrong verdict (`y19`, `y20`, `y25`, `y29`): they say `// expect: ACCEPT` and pin the corrected report with `// expect-effects:` lines. Four attack `argot-rs test` (`// mode: test`: the test configuration must be refused, exit 3, nothing run). Four are accepted programs whose *run* was schedule-dependent (`w01`, `w02*`; `// mode: run` or `// mode: test-run`, with `// stdin:`, `// expect-exit:`, `// expect-stdout:`, `// expect-stderr:`, `// expect-stderr-lacks:`): the runner executes them 12 times and requires one outcome (exit status, stdout, stderr). |
-| `tests/accept/` | 15 safe programs that must be accepted (false-reject check), some with `// expect-effects:` assertions. |
+| `tests/exploits/` | 194 attack programs (S1-S7 from the review, plus memory / race / authority / secret-leak / invariant attacks; `x*` are the first adversarial reviewer's repros, `y01`-`y18` variants written while fixing them, `y19`-`y47` the repros and variants of the second adversarial round, `w01`-`w04` those of the third, `v01`-`v19` misuses of the exit status, stderr, raw stdin and the real directory, `v20`-`v24` the repros and variants of the fourth adversarial round). Each names its expected code on an `// expect: REJECT CODE` line. Four attacks were on a wrong *report*, not a wrong verdict (`y19`, `y20`, `y25`, `y29`): they say `// expect: ACCEPT` and pin the corrected report with `// expect-effects:` lines. Nine attack `argot-rs test` (`// mode: test`: the test configuration must be refused, exit 3, nothing run). Eleven are accepted programs judged by their *run* (`w01`, `w02*`: schedule-dependent traps; `v14`-`v18`: path traversal, symlink escapes, reserved exit statuses; `v20`: the error of a directory operation as an existence oracle; `v24`: output before a trap; `// mode: run` or `// mode: test-run`, with `// stdin:`, `// expect-exit:`, `// expect-stdout:`, `// expect-stdout-is:`, `// expect-stderr:`, `// expect-stderr-lacks:`): the runner executes them 12 times, each time in a fresh working directory built from `// fixture-file:` / `// fixture-dir:` / `// fixture-symlink:` lines, requires one outcome (exit status, stdout, stderr) and checks `// expect-file:` / `// expect-no-file:` afterwards. |
+| `tests/accept/` | 21 safe programs that must be accepted (false-reject check), some with `// expect-effects:` assertions; `ok17`-`ok21` are also run (`// mode: run`). |
 | `tests/run.py` | the test runner. |
 
 ## Commands (from the repo root)
@@ -65,7 +65,10 @@ accepted too. Test code is held to the same rules as any other code (the
 allowlist, no ambient authority, effects, labels). The only
 differences: the items rustc's test harness generates are skipped (only the
 compiler can produce their spans), and `root()` may also be called in the body
-of a `#[test]` function. Exploits `y30`, `y45`-`y47`.
+of a `#[test]` function. That makes a `#[test]` function an entry point like
+`main`, with the same two rules: it may not be called or used as a value
+(`CAP003`; only the harness runs it), and it must return `()` (`AMB001`).
+Exploits `y30`, `y45`-`y47`, `v22`, `v23`.
 
 `test` runs the `#[test]` functions one at a time, in name order (libtest's
 `--test-threads=1`; `RUST_TEST_*` variables are removed from the environment).
@@ -75,7 +78,11 @@ stdout, so libtest's default thread-per-test would be concurrency outside
 
 `argot-rs` needs `cargo` on `PATH` (it asks cargo for the `argot_std` metadata
 artifact), so run it through `devbox run`. Exit status: 0 accepted, 1 rejected,
-2 usage or setup error; for `run`/`test`, 3 refused and 134 trap.
+2 usage or setup error; for `run`/`test`, 3 refused and 134 trap. `run` passes
+the program's own exit status through: 0 when `main` returns `()`, otherwise the
+`Status` it returns, which can never be 3, 101 or 126-255 (see "Added for the
+Stage 0 conformance specs"). The program runs in the caller's working
+directory, which is what `root().dir` is.
 
 ## Output
 
@@ -131,10 +138,10 @@ or an unfinished stage is reported as `E INTERNAL` and rejected.
 
 | Design rule | Where | Codes |
 |---|---|---|
-| 1. Typed allowlist | `allow.rs` (table: ~740 items with effects, type constructors, removed areas); `typed.rs` `Collector::check_use`, `check_ty`, `check_expansion` | `STD001` item or type not allowlisted (names the nearest allowed item), `STD002` macro not allowlisted, or imported under another name (`check_use_tree`), `AMB001` ambient authority (`std::fs/net/env/process/time/io`, `println!`, a `main` that does not return `()`), `DET001` hash collections |
+| 1. Typed allowlist | `allow.rs` (table: ~740 items with effects, type constructors, removed areas); `typed.rs` `Collector::check_use`, `check_ty`, `check_expansion` | `STD001` item or type not allowlisted (names the nearest allowed item), `STD002` macro not allowlisted, or imported under another name (`check_use_tree`), `AMB001` ambient authority (`std::fs/net/env/process/time/io`, `println!`, a `main` that returns anything but `()` or `argot_std::Status`, a `#[test]` function that returns anything but `()`), `DET001` hash collections |
 | Removed features | `lex.rs`; re-checked on types in `typed.rs` `structural_checks`, `check_ty`, `visit_rvalue` | `SUB001` unsafe, `SUB002` extern, `SUB003` raw pointers and pointer casts, `SUB004` statics, `SUB005` thread_local, `SUB006` user `Drop`, `SUB007` dyn, `SUB008` user macros, `SUB009` async, `SUB010` closures / fn pointers stored or returned, `impl Trait` returns, `SUB011` explicit lifetimes, `SUB012` references in fields, `SUB014` attributes / cfg / derives outside the subset, `SUB015` union, `SUB016` out-of-line modules and any second source file in the build, `SUB017` raw identifiers (`r#name`), `SUB018` byte order mark / shebang line / frontmatter block, `LEX001` rustc and the lexical pass disagree about the token stream (fail closed) |
-| 2. Trap is an effect | `Site::Assert` and allowlist trap kinds, summed by `Cx::walk_body`; `Cx::check_no_trap` | `NOTRAP001` may trap, `NOTRAP002` recursion, `NOTRAP003` latent / unknown callee |
-| 3. Effects over the typed call graph | `Cx::walk_body / walk_use / active_args`: a monomorphising walk from each function, `Instance::try_resolve` at every trait call, `latent(T)` where a type parameter cannot be resolved | shown by `view --sigs` and `query effects`; `CAP001` `root()` outside the body of `main` (a closure in `main` counts as outside), `EFF001` a user `impl fmt::Write` that has effects or may trap, `CAP002` forged capability (from rustc privacy), `CAP003` `main` called, `CAP004` an `argot_std` function used as a value instead of called, `EFF900` could not analyse (fail closed) |
+| 2. Trap is an effect | `Site::Assert` and allowlist trap kinds, summed by `Cx::walk_body`; `Cx::check_no_trap` | `NOTRAP001` may trap, `NOTRAP002` recursion, `NOTRAP003` latent / unknown callee, `NOTRAP004` reaches the `proc.exit` effect |
+| 3. Effects over the typed call graph | `Cx::walk_body / walk_use / active_args`: a monomorphising walk from each function, `Instance::try_resolve` at every trait call, `latent(T)` where a type parameter cannot be resolved | shown by `view --sigs` and `query effects`; `CAP001` `root()` outside the body of `main` (a closure in `main` counts as outside), `EFF001` a user `impl fmt::Write` that has effects or may trap, `CAP002` forged capability (from rustc privacy), `CAP003` `main` or a `#[test]` function called or used as a value, an item imported as `main`, a second item named `main`, `CAP004` an `argot_std` function used as a value instead of called, `EFF900` could not analyse (fail closed) |
 | 4. Sealed labels | privacy in `argot_std`; `Cx::check_specials` traces the argument of `Secret::map` / `Untrusted::parse` to a named function | `SEC001` map argument not a named, effect-free, trap-free fn, `SEC002` Display/Debug/Eq/field of a Secret, `SEC003` wrong-policy `Declass`, `SEC004` parse argument not a `#[parser]` fn, `SEC005` Untrusted opened |
 | 5. `par_map` capture rule | `F: Sync` in `argot_std::par_map`, `!Sync` capabilities; rustc's error mapped in `cli.rs::map_rustc`; shared-state types by `check_ty` | `CONC001` threads, `CONC002` task mutates a capture, `CONC003` shared mutable state (`Arc`, `Mutex`, `Rc`, `RefCell`, atomics), `CONC004` task captures a non-`Sync` capability |
 | 6. Invariant privacy | `Collector::check_inv_construct`, `visit_place` | `INV001` construction or field write (incl. `&mut` borrow of a field) outside the type's impls, `INV002` a method returns `&mut` |
@@ -237,6 +244,8 @@ What changed, by root cause:
 - **`fn main` must return `()`** (`AMB001`). Any other return type goes through
   std's `Termination`, which prints the error to ambient stderr, sets the exit
   status and runs the error's `Debug` impl after `main` has returned. `y21`, `y22`.
+  (Since the Stage 0 conformance work `argot_std::Status` is the one other
+  return type; see below.)
 - **`fmt::Arguments` is a type-erased bundle of fmt impls.** It may appear only
   inside the expansion of an allowlisted std macro (`STD001` in a signature or
   a local, or as a generic argument of a local function, which is where
@@ -321,6 +330,170 @@ Four accepted programs broke determinism or the removed-features guarantee
   with a sequential `map`. `w02`, `w02b`, `w02c`, and two unit tests in
   `argot_std`.
 
+## Added for the Stage 0 conformance specs
+
+Five conformance specs (c25, c37-c40) needed an exit status, raw stdin, standard
+error and real files. All four are capabilities reached from `Root`; nothing
+ambient was allowlisted.
+
+### API
+
+| Item | Effect | Notes |
+|---|---|---|
+| `Root.exit: Exit` | | the exit-status capability, `!Sync` |
+| `Exit::ok(&self) -> Status`, `Exit::fail(&self) -> Status` | `proc.exit` | status 0, status 1 |
+| `Exit::code(&self, u8) -> Option<Status>` | `proc.exit` | `None` for a reserved status |
+| `Exit::is_reserved(u8) -> bool` | pure | 3, 101, 126-255 |
+| `Status` | | what `fn main() -> Status` returns; no constructor, no accessor, not `Clone` / `Send` / `Sync` |
+| `Console::read_line_raw(&self) -> Option<String>` | `console.read` | one line with its terminator; `None` at end of input, on an error, or if the line is not UTF-8 |
+| `Console::read_bytes(&self) -> Vec<u8>` | `console.read` | the rest of stdin, unchanged |
+| `Console::print(&self, &str)` | `console.write` | no newline added (c39 prints a file's contents as they are) |
+| `Console::eprintln(&self, &str)` | `console.err` | standard error; a failed write is ignored |
+| `Root.dir: Dir` | `fs.read`, `fs.write` (unchanged) | now the real working directory |
+| `Root::mem_dir(&self) -> Dir` | `root.mint` | a fresh in-memory directory |
+| `IoError::Denied(String)` | | a name the capability does not reach |
+
+Raw stdin returns plain `String` / `Vec<u8>`, not `Untrusted`, because
+`read_line` does; wrap with `Untrusted::new` to force a `#[parser]`.
+
+### Exit status: `fn main() -> Status`
+
+The exit status is a value, not an action. `Exit` mints a `Status`; a `Status`
+does nothing until it is the value `main` returns; `argot_std`'s `Termination`
+impl then hands the number to the runtime. There is no `exit()` call anywhere.
+
+- **Nothing is skipped.** Minting a `Status` never diverts control: the rest of
+  the function, every caller up to `main`, and every drop run as written. "Stop
+  now" is an ordinary `return` in `main` (`v18`). A trap after a status was
+  chosen is still a trap, exit 134 (`v17`).
+- **Only from `Root`, only in `main`.** `Exit` has a private field (`CAP002` to
+  forge it or a `Status`: `v05`, `v05b`), and `root()` is `CAP001` outside
+  `main`. `main` may return `()` or exactly `argot_std::Status`;
+  `Result<Status, E>`, `Option<..>`, or a local type with its own `Termination`
+  impl are `AMB001` (`v06`, `v06b`). In the test configuration `main` is not the
+  entry point and a `#[test]` function must return `()` (`AMB001`, `v23`), so a
+  `Status` has no effect there at all. `main` is the function written as
+  `fn main` at the top level of the file: nothing may be imported as `main` and
+  nothing else may be named `main` (`CAP003`, `v21`).
+- **An effect.** `ok`, `fail` and `code` carry `proc.exit`, so every function
+  that can influence the exit status shows it, through generics, function
+  pointers and closures like any other effect (`v11`); `Exit::code` as a value
+  is `CAP004` (`v07`). A `Secret::map` target (`SEC001`, `v04`) or an
+  `Untrusted::parse` target (`SEC004`) must be effect-free, so it cannot mint
+  one.
+- **Not in tasks.** `Exit` is `!Sync` and `Status` is neither `Sync` nor
+  `Send`: a `par_map` task cannot capture, receive or return either
+  (`CONC004`; `v01`, `v01b`, `v01c`).
+- **Not in `#[no_trap]` / `#[parser]` code**: `NOTRAP004` if such a function
+  reaches `proc.exit`, directly or through callees and closures (`v02`, `v02b`,
+  `v03`, `v19`; through a function pointer it is `NOTRAP003`, `v02c`). With an
+  inert `Status` this is not needed for soundness; it keeps "how the program
+  ends" out of the code whose contract is about not ending it.
+- **Reserved statuses.** `Exit::code` returns `None` for 3 (`argot-rs run`
+  refused), 101 (a trap in a build that unwinds), 126 / 127 (shell: cannot run)
+  and 128-255 (signals; 134 is the trap status), so none of them can be
+  produced without the event it stands for (`v16`). `None`, not a trap:
+  trapping on 134 would produce 134.
+
+### Standard error and raw stdin
+
+`Console` already bundled stdin and stdout, so stderr and the raw reads are
+methods on it rather than new capability types (no finer attenuation than
+before). `eprintln` has its own label, `console.err`, so "writes diagnostics"
+and "writes output" are told apart in effect sets. `Console` is `!Sync`: no
+task can write stderr or race for stdin (`v09`, `v09b`). `eprintln!` and
+`std::io` stay rejected (`v10`, `v10b`).
+
+`read_line`, `read_line_raw` and `read_bytes` share std's one stdin buffer, so
+they can be mixed.
+
+### The real directory
+
+`root().dir` is the process's working directory at the time of the `root()`
+call, canonicalised once. A name is a relative path of plain components
+separated by `/`. Refused with `IoError::Denied`, before the file system is
+touched: a leading `/`, a `.` or `..` component, an empty component (`a//b`,
+`a/`), a backslash, a NUL, anything the platform parses as more than one plain
+component. The empty name is `NotFound`. Then, for the real backend:
+
+- the name is resolved one component at a time, starting at the root, and
+  only entries inside the root are ever examined. A symbolic link is read, not
+  followed by the OS, and its target is resolved the same way. The operation
+  is refused with `Denied` at the first link whose target leaves the root,
+  judged by the text of the link alone: a `..` that steps above the root, or
+  an absolute target that does not spell a path under the (canonical) root.
+  What is behind such a link is never looked at, so `Denied` is the outcome
+  whether the target exists, does not exist or is unreadable: the error is not
+  an oracle for the file system outside the root (`v20`). `NotFound` and
+  `Other` are always about an entry inside the root;
+- `read_to_string` resolves the whole name and reads that path;
+- `write` follows a symbolic link in the last component only if it resolves,
+  inside the root, to an existing entry; a dangling link is refused. It
+  creates or replaces a file and never creates directories;
+- `remove` removes the entry itself and never follows a link in the last
+  component;
+- `list` returns the UTF-8 names of the regular files directly in the root
+  that `read_to_string` would reach, sorted by bytes; sub-directories and
+  links that leave the root are not listed. The order does not depend on the
+  file system.
+
+`DirRead` (from `read_only()`) holds the same root and the same rules with the
+write methods absent, and stays `Sync`. `v13`, `v14` (16 traversal names x 4
+operations), `v15` (symlinks), `v20` (24 names through links that leave the
+root), and four unit tests in `argot_std`.
+
+**Backends cannot be used to dodge effects.** The backend is a private enum
+inside `Dir`; a program can only get the real directory (`root().dir`) or a
+fresh in-memory one (`Root::mem_dir()`, which needs `&Root`, so `main` or a
+function `main` handed the whole root to). Both are the type `Dir`: the effect
+labels are on the methods, the type is `!Sync`, and the name rule is the same,
+whichever backend is behind it (`v12`, `v12b`, `v12c`, `v05c`). The in-memory
+directory exists for hermetic tests and examples (`e2_wordcount` uses it) and
+for the Stage 0 corpus printer, whose programs run concurrently in one working
+directory.
+
+## Rules added after the fourth adversarial round
+
+Five accepted programs broke guarantees of the Stage 0 additions (repros and
+variants are `tests/exploits/v20`-`v24`). By root cause:
+
+- **The entry point was found by spelling.** The CLI checks a file as a
+  program if it has `fn main` at the top level and as a library otherwise, but
+  rustc resolves the name `main` in the crate root, through imports:
+  `use start as main;`, `use m::main;`, `use m::*;`. Such a program was checked
+  as a library (no `main`, so no `AMB001` on its return type) and then built
+  and run as a program whose entry point returned a `Result`. Now: an import
+  may not bring anything into scope as `main`; no function, constant, static
+  or constructor other than the crate-root `fn main` may be named `main`
+  (which closes glob imports: there is nothing for them to find); the entry
+  point rustc reports must be that function; and `run` refuses (exit 3,
+  nothing built) a file with no `fn main` at the top level. All `CAP003`.
+  `v21`, `v21b`-`v21d`.
+- **`#[test]` functions were entry points with only one of `main`'s rules.**
+  They may call `root()`, but nothing stopped the program from calling one, so
+  `par_map(&xs, |_| a_test())` gave every task its own `Root` (stdin races,
+  stderr in schedule order, every write capability in a task). A `#[test]`
+  function may now not be called or used as a value (`CAP003`), exactly like
+  `main`. `v22`, `v22b`.
+- **The return type of a `#[test]` function was not checked.** libtest calls
+  `Termination::report` on it: a `Status` decided the outcome of the test and
+  the exit status of the run, and a `Result` had its error formatted and
+  printed after the function returned. A `#[test]` function must return `()`
+  (`AMB001`). `v23`, `v23b`.
+- **Directory errors told what exists outside the root.** The path was handed
+  to `canonicalize` before the containment check, and the OS error became
+  `NotFound` / `Other`, so through a link that leaves the working directory
+  the three error variants answered "does this path exist" for any path on the
+  machine. Resolution is now component by component inside the root and stops
+  with `Denied` at the link that leaves it (see "The real directory"). One
+  pinned behaviour changed with it: reading a dangling link that points
+  outside the root is `Denied`, not `NotFound`. `v20` and the unit test
+  `real_dir_is_no_existence_oracle`.
+- **`Console::print` output could be lost.** std holds the text after the last
+  newline in a line buffer, and a trap aborts without flushing it. `print` now
+  flushes, so what a returned `print` call wrote is on stdout whatever happens
+  next. `v24`.
+
 ## Trusted base
 
 `rustc` (type checking, borrowck, `Sync`, privacy); `checker/` (in particular the
@@ -357,7 +530,39 @@ effect labels in `allow.rs`: a wrong label is a soundness bug); `argot_std`
   `SUB016`). `put` rewrites the definition's byte range in that file, guarded by
   the content hash, and does not roll back if the new text fails the check.
 - **Single crate.** The only dependency a checked program can use is `argot_std`.
-- **Mock backends only**; no WASM build; no canonical formatter.
+- **`Net`, `Clock` and `Table` are mocks**; no WASM build; no canonical formatter.
+- **Directory confinement is check-then-use.** std has no `openat`, so a path
+  is canonicalised and checked, and then opened by name. Another process that
+  swaps a directory for a symbolic link between the two steps can redirect the
+  operation. A hard link inside the root to a file outside it is not
+  detectable and is followed. Special files inside the root (FIFOs, devices)
+  are opened like any file and can block.
+- **Links are judged by their text, conservatively.** An absolute link target
+  is accepted only if it spells a path under the canonical root. One that
+  reaches the root through another link outside it (`/tmp/work/a` where `/tmp`
+  is a link to `/private/tmp`), or that differs from the root only in letter
+  case on a case-insensitive file system, is `Denied` although it resolves
+  inside: deciding otherwise would mean examining paths outside the root. More
+  than 40 links in one resolution is `IoError::Other`. What a program can still
+  learn about the outside is the text of the links inside its directory
+  (through `Denied`), which is content of the directory itself.
+- **The directory API is small.** No sub-directory narrowing (`dir.sub("x")`),
+  no directory creation, no listing of a sub-directory, no metadata, text only
+  (`read_to_string` on a non-UTF-8 file is `IoError::Other`), whole-file reads
+  and writes. `list` cannot report an error (it returns what it could read).
+  The root is the working directory at the `root()` call; a second `root()`
+  gives a second capability to the same directory.
+- **Writes to stdout can trap unlabelled.** `Console::println` / `print` use
+  std's `println!` / `print!`, which panic if stdout is closed or the pipe is
+  broken; `print` also panics if its flush fails. This predates the Stage 0
+  additions and is not in any trap set. `eprintln` ignores a failed write
+  instead. `print` flushes on every call (one system call each); `println`
+  relies on std's line buffer, which writes a line out when it is complete.
+- **`Exit::code(n)` for a reserved `n` is a run-time `None`**, not a check-time
+  error, also when `n` is a literal.
+- **`Console` is one capability** for stdin, stdout and stderr: a function that
+  should only log to stderr still receives the right to read stdin. The effect
+  set tells them apart; the type does not.
 - **`#[no_trap]` is syntactic and coarse.** `n / 2` is rejected (use
   `checked_div`), as is any indexing, even when obviously in range.
 - **Resource exhaustion** (memory, stack) is not a tracked trap; `view` prints a
@@ -426,6 +631,11 @@ effect labels in `allow.rs`: a wrong label is a soundness bug); `argot_std`
   capability (collect into a `String`, then print it); `main` cannot return a
   `Result`; a helper function in a test module cannot call `root()` (mint it
   in the `#[test]` function and pass `&Root`).
+- **Conservative false rejects introduced by the fourth round**: a `#[test]`
+  function cannot return a `Result` (no `?` at the top of a test; assert on
+  the result) and cannot be called by another test; no function, constant or
+  type constructor in any module may be named `main`, and `use ... as main` /
+  `use m::main` are rejected also where they would be harmless.
 - The typed pass has no soundness proof. It was attacked only with the programs
   in `tests/exploits/`, and one adversarial review already found seven holes in
   it; assume there are more.
@@ -443,8 +653,11 @@ effect labels in `allow.rs`: a wrong label is a soundness bug); `argot_std`
   code (`catch_unwind` is not allowlisted). `overflow-checks` is on in every profile.
 - **`Console::read_line`** (effect `console.read`) was added during integration:
   without it a program had no input channel at all (`std::io` is `AMB001`).
-- **Extra capabilities**: `Console` (stdout is ambient otherwise) and
-  `Root::table` / `Root::declass` as the minting points for `Table` and `Declass<P>`.
+- **Extra capabilities**: `Console` (stdin, stdout, stderr are ambient
+  otherwise), `Exit` / `Status` (the design has no exit status), and
+  `Root::table` / `Root::declass` / `Root::mem_dir` as the minting points for
+  `Table`, `Declass<P>` and an in-memory `Dir`.
+- **`main` may return `Status`**, the one exception to "`main` returns `()`".
 - **`TableRead` is made by `Table::into_read(self)`** (a frozen snapshot), so
   `get` can return `&V`.
 - **E2 needs one type annotation** (`let mut m: BTreeMap<String, u64>`); the
@@ -454,6 +667,6 @@ effect labels in `allow.rs`: a wrong label is a soundness bug); `argot_std`
   const, but its own S2 discussion uses `T: Sink`).
 - **Derives** may construct an invariant-carrying type (they are impls of that type).
 - `'static` is rejected like any other written lifetime.
-- `STD002` (macro), `AMB001`, `DET001`, `CAP00x`, `EFF900`, `INV002`, `LEX001` and the
+- `STD002` (macro), `AMB001`, `DET001`, `CAP00x`, `EFF900`, `INV002`, `LEX001`, `NOTRAP004` and the
   `SUB0xx` family are codes this prototype introduces; the design names only
   `STD001`, `SEC001/2`, `CONC003/4` and `INV001`.

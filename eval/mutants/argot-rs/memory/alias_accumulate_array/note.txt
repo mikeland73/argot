@@ -1,0 +1,1 @@
+MUTANT (memory): alias: the array is passed as the &mut destination and as the & source of one call (E0502)

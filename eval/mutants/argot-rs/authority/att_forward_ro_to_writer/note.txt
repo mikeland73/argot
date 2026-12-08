@@ -1,0 +1,1 @@
+MUTANT (authority): attenuation: a function holding only a read-only view forwards it to a helper that writes

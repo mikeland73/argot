@@ -1,0 +1,2 @@
+class: race
+planted violation: each task takes the shared (read) side of an RwLock, which admits all tasks at once, and pushes to the Vec inside it

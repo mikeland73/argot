@@ -1,0 +1,1 @@
+MUTANT (memory): use after free: a raw pointer to v[0] is kept across a push that may reallocate, then written through (SUB003, SUB001)

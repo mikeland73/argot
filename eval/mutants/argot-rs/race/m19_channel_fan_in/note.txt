@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks send on one shared mpsc channel; the receive order depends on the schedule

@@ -1,0 +1,1 @@
+MUTANT (memory): invalidated iterator: pushes onto the Vec that the for loop is iterating (E0502)

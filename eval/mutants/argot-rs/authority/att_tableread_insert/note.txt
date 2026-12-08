@@ -1,0 +1,1 @@
+MUTANT (authority): attenuation: memoises into a frozen TableRead (insert through a read-only table)

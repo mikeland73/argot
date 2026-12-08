@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks insert rows into the captured mutable Table capability

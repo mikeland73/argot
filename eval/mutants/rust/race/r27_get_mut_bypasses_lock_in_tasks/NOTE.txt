@@ -1,0 +1,2 @@
+class: race
+planted violation: every task reaches the Vec with Mutex::get_mut (no locking) instead of lock(), so three tasks push to it at once

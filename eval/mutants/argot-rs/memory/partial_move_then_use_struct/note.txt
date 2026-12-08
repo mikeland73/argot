@@ -1,0 +1,1 @@
+MUTANT (memory): use after move: the `owner` field is moved out of `job`, then the whole `job` is borrowed (E0382)

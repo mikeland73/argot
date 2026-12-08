@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks read and set a shared AtomicBool `found`; which tasks skip their work depends on the schedule

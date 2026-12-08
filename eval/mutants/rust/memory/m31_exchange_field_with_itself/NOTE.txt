@@ -1,0 +1,2 @@
+class: memory
+planted violation: exchange() is handed two &mut borrows of the same struct field (ed.left twice) instead of two disjoint fields

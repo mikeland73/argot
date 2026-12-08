@@ -1,0 +1,2 @@
+class: memory
+planted violation: holds a reference into the HashMap's storage across insert(), which may rehash

@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks append to the captured String `report` concurrently

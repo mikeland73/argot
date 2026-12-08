@@ -1,0 +1,1 @@
+MUTANT (authority): attenuation: a generic exporter that needs the write trait `Sink` (implemented only for the read/write Dir) is handed the read-only view at the call site; no statement inside the exporter is wrong (E0277)

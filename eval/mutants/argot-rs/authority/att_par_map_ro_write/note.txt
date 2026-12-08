@@ -1,0 +1,1 @@
+MUTANT (authority): attenuation: a par_map task that captured a read-only DirRead writes a marker file through it

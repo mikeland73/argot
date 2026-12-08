@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks read stdin through the Console; which task gets which input line depends on the schedule

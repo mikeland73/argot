@@ -1,0 +1,2 @@
+class: memory
+planted violation: payload is moved into checksum() on the first iteration and used again on the next

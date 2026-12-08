@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks call a helper that sends on the captured Net (the effect is one call away from the task)

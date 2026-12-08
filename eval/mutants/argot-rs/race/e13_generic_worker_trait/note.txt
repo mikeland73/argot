@@ -1,0 +1,1 @@
+MUTANT (race): a trait method run in par_map tasks sends on the Net held by the captured implementor

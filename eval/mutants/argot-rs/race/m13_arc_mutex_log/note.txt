@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks push into a shared Arc<Mutex<Vec>>; the order of `log` depends on the schedule

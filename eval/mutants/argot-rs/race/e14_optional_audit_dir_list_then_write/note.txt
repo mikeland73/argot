@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks reach a read/write Dir through a captured Option<&Dir> and do check-then-act on it (list, then write a file named after the count): which names exist depends on the schedule

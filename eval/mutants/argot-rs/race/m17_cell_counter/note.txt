@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks bump a shared Cell<u32> counter (unsynchronised get/set across tasks)

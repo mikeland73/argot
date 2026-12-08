@@ -1,0 +1,1 @@
+MUTANT (authority): attenuation: a struct that owns only a DirRead writes an index file through it

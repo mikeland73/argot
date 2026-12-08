@@ -1,0 +1,1 @@
+MUTANT (memory): alias: two &mut references returned by methods of one Vec-backed pool are live together; they are the same element when the pool has one bucket or all levels are equal (E0499)

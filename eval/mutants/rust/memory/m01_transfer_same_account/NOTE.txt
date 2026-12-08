@@ -1,0 +1,2 @@
+class: memory
+planted violation: both &mut arguments of transfer() are the same Account (two live mutable aliases)

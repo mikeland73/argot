@@ -1,0 +1,2 @@
+class: memory
+planted violation: Tokens.src points into `cleaned`, a String local to tokenize() that is freed on return

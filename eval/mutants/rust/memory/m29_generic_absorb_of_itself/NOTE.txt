@@ -1,0 +1,2 @@
+class: memory
+planted violation: the generic restock() receives the same Stock as both the &mut receiver and the & source, so absorb() inserts into the map it is iterating

@@ -1,0 +1,2 @@
+class: memory
+planted violation: conn is consumed (and its log freed) by close() and then used to send again

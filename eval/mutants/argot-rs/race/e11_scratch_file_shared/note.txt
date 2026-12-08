@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks use one scratch file through the read/write Dir (write then read back): tasks overwrite each other's data

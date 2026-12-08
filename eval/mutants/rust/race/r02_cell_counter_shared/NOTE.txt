@@ -1,0 +1,2 @@
+class: race
+planted violation: worker threads do an unsynchronised get/set on one shared Cell counter

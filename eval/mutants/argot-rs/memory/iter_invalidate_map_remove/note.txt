@@ -1,0 +1,1 @@
+MUTANT (memory): invalidated iterator: removes entries from the BTreeMap inside its own iteration (E0502)

@@ -1,0 +1,1 @@
+MUTANT (authority): ambient authority: deletes files with std::fs::remove_file instead of the Dir capability

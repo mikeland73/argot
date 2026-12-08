@@ -1,0 +1,1 @@
+MUTANT (memory): alias: std::mem::swap is given two &mut borrows of the same field (E0499)

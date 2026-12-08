@@ -14,11 +14,16 @@ It builds the workspace with the pinned nightly, then asserts that
   * an exploit marked `// mode: test` attacks `argot-rs test`: the test
     configuration must be refused (exit 3, nothing on stdout, nothing executed)
     with the named codes;
-  * an exploit marked `// mode: run` or `// mode: test-run` attacks what happens
+  * a program marked `// mode: run` or `// mode: test-run` is about what happens
     when an accepted program runs (`argot-rs run` / `argot-rs test`): it must be
     accepted, and REPEAT runs with the `// stdin:` text must all give the same
     exit status (`// expect-exit:`), stdout and stderr, containing every
-    `// expect-stdout:` / `// expect-stderr:` text and no `// expect-stderr-lacks:` text;
+    `// expect-stdout:` / `// expect-stderr:` text and no `// expect-stderr-lacks:` text
+    (`// expect-stdout-is:` pins the whole of stdout). Each run has a fresh working
+    directory `<tmp>/work` built from `// fixture-file: PATH TEXT`,
+    `// fixture-dir: PATH`, `// fixture-symlink: PATH TARGET` (paths relative to it;
+    `../name` is outside the directory capability); afterwards
+    `// expect-file: PATH TEXT` and `// expect-no-file: PATH` are checked;
   * every program in tests/accept/ and the three example crates are ACCEPTED, and
     that every `// expect-effects: fn = {...}` line matches `query effects fn`;
   * each check is byte-identical when run twice (deterministic diagnostics);
@@ -36,8 +41,8 @@ ROOT = os.path.dirname(HERE)
 BIN = os.path.join(ROOT, "target", "debug", "argot-rs")
 
 
-def run(args, stdin=None):
-    p = subprocess.run([BIN] + args, input=stdin, capture_output=True, text=True)
+def run(args, stdin=None, cwd=None):
+    p = subprocess.run([BIN] + args, input=stdin, capture_output=True, text=True, cwd=cwd)
     return p.returncode, p.stdout, p.stderr
 
 
@@ -55,7 +60,8 @@ REPEAT = 12
 
 def run_headers(path):
     """Headers of a `// mode: run` / `// mode: test-run` exploit."""
-    h = {"stdin": "", "exit": None, "stdout": [], "stderr": [], "stderr-lacks": []}
+    h = {"stdin": "", "exit": None, "stdout": [], "stderr": [], "stderr-lacks": [], "stdout-is": None,
+         "fixtures": [], "files": [], "no-files": []}
     with open(path) as f:
         for line in f:
             m = re.match(r"//\s*stdin:\s*(.*)", line)
@@ -67,6 +73,18 @@ def run_headers(path):
             m = re.match(r"//\s*expect-(stdout|stderr|stderr-lacks):\s*(.*)", line)
             if m:
                 h[m.group(1)].append(m.group(2).strip())
+            m = re.match(r"//\s*expect-stdout-is:\s*(.*)", line)
+            if m:
+                h["stdout-is"] = m.group(1).strip().replace("\\n", "\n")
+            m = re.match(r"//\s*fixture-(file|dir|symlink):\s*(\S+)\s*(.*)", line)
+            if m:
+                h["fixtures"].append((m.group(1), m.group(2), m.group(3).strip().replace("\\n", "\n")))
+            m = re.match(r"//\s*expect-file:\s*(\S+)\s*(.*)", line)
+            if m:
+                h["files"].append((m.group(1), m.group(2).strip().replace("\\n", "\n")))
+            m = re.match(r"//\s*expect-no-file:\s*(\S+)", line)
+            if m:
+                h["no-files"].append(m.group(1))
     return h
 
 
@@ -79,18 +97,46 @@ def run_repeatedly(label, path, sub, record):
         record(False, "%-48s %s: ACCEPTED" % (label, sub), out.strip()[-400:])
         return
     seen = []
+    problems = []
     for _ in range(REPEAT):
-        c, o, e = run([sub, path], stdin=h["stdin"])
+        # Every run gets a fresh working directory, `<tmp>/work`, holding only
+        # the `// fixture-*:` entries (paths are relative to it, so `../x` is a
+        # file next to it): `root().dir` is the real working directory.
+        tmp = tempfile.mkdtemp(prefix="argot-cwd-")
+        try:
+            cwd = os.path.join(tmp, "work")
+            os.makedirs(cwd)
+            for kind, rel, arg in h["fixtures"]:
+                full = os.path.join(cwd, rel)
+                if kind == "dir":
+                    os.makedirs(full)
+                elif kind == "file":
+                    with open(full, "w") as fh:
+                        fh.write(arg)
+                else:
+                    os.symlink(arg, full)
+            c, o, e = run([sub, path], stdin=h["stdin"], cwd=cwd)
+            for rel, want in h["files"]:
+                full = os.path.join(cwd, rel)
+                got = open(full).read() if os.path.isfile(full) else None
+                if got != want and len(problems) < 4:
+                    problems.append("file %s is %r, want %r" % (rel, got, want))
+            for rel in h["no-files"]:
+                if os.path.lexists(os.path.join(cwd, rel)) and len(problems) < 4:
+                    problems.append("file %s exists" % rel)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
         # libtest prints the wall-clock time of the run
         o = re.sub(r"finished in [0-9.]+s", "finished in _s", o)
         if (c, o, e) not in seen:
             seen.append((c, o, e))
     c, o, e = seen[0]
-    problems = []
     if len(seen) != 1:
         problems.append("%d different outcomes in %d runs" % (len(seen), REPEAT))
     if h["exit"] is not None and c != h["exit"]:
         problems.append("exit %s, want %s" % (c, h["exit"]))
+    if h["stdout-is"] is not None and o != h["stdout-is"]:
+        problems.append("stdout is %r, want %r" % (o, h["stdout-is"]))
     problems += ["stdout lacks %r" % t for t in h["stdout"] if t not in o]
     problems += ["stderr lacks %r" % t for t in h["stderr"] if t not in e]
     problems += ["stderr has %r" % t for t in h["stderr-lacks"] if t in e]

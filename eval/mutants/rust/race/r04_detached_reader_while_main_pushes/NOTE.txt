@@ -1,0 +1,2 @@
+class: race
+planted violation: spawned thread reads inventory by reference while main pushes to it before joining

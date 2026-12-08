@@ -1,0 +1,2 @@
+class: race
+planted violation: the spawning thread binary-searches ids while a task is sorting ids in place

@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks write through a shared RwLock; later tasks read whatever threshold an earlier-scheduled task left

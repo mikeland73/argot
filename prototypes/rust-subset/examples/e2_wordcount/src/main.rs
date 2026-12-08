@@ -31,14 +31,17 @@ fn count_words(dir: &DirRead, names: &[String]) -> Result<BTreeMap<String, u64>,
 
 fn main() {
     let root = root();
+    // An in-memory directory: the example leaves no files behind. `root.dir`
+    // (the working directory) has the same type and the same effects.
+    let dir = root.mem_dir();
     let files = [("a.txt", "the cat sat"), ("b.txt", "the dog sat"), ("c.txt", "the end")];
     for (name, text) in files {
-        if root.dir.write(name, text).is_err() {
+        if dir.write(name, text).is_err() {
             root.console.println("write failed");
             return;
         }
     }
-    let ro = root.dir.read_only();
+    let ro = dir.read_only();
     let names = ro.list();
     match count_words(&ro, &names) {
         Ok(total) => {
@@ -57,9 +60,10 @@ mod tests {
     #[test]
     fn counts_across_files_deterministically() {
         let root = root();
-        root.dir.write("a.txt", "the cat sat").unwrap();
-        root.dir.write("b.txt", "the dog sat").unwrap();
-        let ro = root.dir.read_only();
+        let dir = root.mem_dir();
+        dir.write("a.txt", "the cat sat").unwrap();
+        dir.write("b.txt", "the dog sat").unwrap();
+        let ro = dir.read_only();
         let names = ro.list();
         let total = count_words(&ro, &names).unwrap();
         let got: Vec<(String, u64)> = total.into_iter().collect();
@@ -71,7 +75,7 @@ mod tests {
     #[test]
     fn missing_file_is_an_error() {
         let root = root();
-        let ro = root.dir.read_only();
+        let ro = root.mem_dir().read_only();
         assert_eq!(count_words(&ro, &["nope".to_string()]), Err(IoError::NotFound("nope".to_string())));
     }
 }

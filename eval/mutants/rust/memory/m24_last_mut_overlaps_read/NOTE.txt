@@ -1,0 +1,2 @@
+class: memory
+planted violation: reads totals[0] while `last` (a &mut into totals) is live; they are the same element when len is 1

@@ -1,0 +1,1 @@
+MUTANT (memory): use after move: `packets` is moved into drain_total and its length is read afterwards (E0382)

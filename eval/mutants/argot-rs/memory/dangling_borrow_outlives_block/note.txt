@@ -1,0 +1,1 @@
+MUTANT (memory): dangling reference: `longest` borrows from a Vec that is dropped at the end of the inner block (E0597)

@@ -1,0 +1,2 @@
+class: memory
+planted violation: moves the dept String out of e and then borrows the whole (partially moved) struct

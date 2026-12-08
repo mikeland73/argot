@@ -1162,6 +1162,17 @@ impl<'tcx> Cx<'tcx> {
                             hint.to_string(),
                         );
                     }
+                    if acc.effects.contains("proc.exit") {
+                        self.diag(
+                            span,
+                            "NOTRAP004",
+                            format!(
+                                "`#[{}]` function reaches `{}`, which chooses the exit status of the program; how the program ends is decided outside trap-free code (rule 2)",
+                                what, name
+                            ),
+                            "return a value (bool, Option, Result) and let the caller, up to `main`, turn it into a `Status`".to_string(),
+                        );
+                    }
                     if !acc.latent.is_empty() || acc.opaque {
                         let l: Vec<&str> = acc.latent.iter().map(|s| s.as_str()).collect();
                         self.diag(
@@ -1701,6 +1712,18 @@ impl<'a, 'tcx> Visitor<'tcx> for Collector<'a, 'tcx> {
                     "move the shared work into a function that takes the capabilities it needs".to_string(),
                 );
             }
+            // A `#[test]` function may call `root()`, like `main`, so it is an
+            // entry point like `main`: only the test harness calls it. Called
+            // or passed around by the program it would be a way to mint a
+            // `Root` anywhere, a `par_map` task included.
+            if self.cx.test_fns.contains(d) {
+                self.cx.diag(
+                    c.span,
+                    "CAP003",
+                    "a `#[test]` function may mint the root capabilities; it may not be called or passed around, only run by the test harness (rule 3)".to_string(),
+                    "move the shared work into a function that takes the capabilities it needs, and call that from each test".to_string(),
+                );
+            }
             if self.cx.is_argot(*d) && key_of(self.cx.tcx, *d) == "argot_std::root" {
                 // In the body of `main` itself: a closure written in `main` can be a
                 // `par_map` task, and a task that mints its own `Root` holds every
@@ -1934,6 +1957,18 @@ fn check_use_tree<'tcx>(cx: &Cx<'tcx>, ut: &rustc_hir::UseTree<'tcx>, span: Span
     let tcx = cx.tcx;
     match ut.kind {
         rustc_hir::UseKind::Single(ident) => {
+            // The entry point is the crate-root `fn main`, written as such.
+            // rustc also takes an import named `main` (`use start as main;`,
+            // `use m::main;`) as the entry point, which no `main` rule here
+            // would be applied to.
+            if ident.name.as_str() == "main" {
+                cx.diag(
+                    span,
+                    "CAP003",
+                    "this import brings an item into scope as `main`: the entry point must be the crate-root `fn main` itself, nothing may be imported under that name (rule 3)".to_string(),
+                    "write `fn main()` at the top level of the file and call the function from it".to_string(),
+                );
+            }
             if let Some(rustc_hir::def::Res::Def(DefKind::Macro(..), m)) = ut.prefix.res.macro_ns {
                 let name = tcx.item_name(m);
                 let name = name.as_str();
@@ -2324,17 +2359,81 @@ pub fn run<'tcx>(tcx: TyCtxt<'tcx>, src: &str, facts: &mut Vec<String>) -> bool 
 
     structural_checks(&cx, src);
 
-    // `main` returns `()`. Any other return type goes through std's
-    // `Termination`, which runs the `Debug` impl of the error after `main` has
-    // returned and prints it to the ambient stderr.
+    // `main` returns `()` or `argot_std::Status`. Any other return type goes
+    // through one of std's `Termination` impls, which run the `Debug` impl of
+    // the error after `main` has returned and print it to the ambient stderr.
+    // `Status` is exactly that type, not a type that contains it
+    // (`Result<Status, E>` is std's impl again): its `Termination` impl is
+    // `argot_std` code that only hands over the status.
+    // The entry point is the crate-root `fn main`, written as such, and
+    // nothing else has that name. rustc resolves the entry point by name in the
+    // crate root, through imports and glob imports (`use m::*;` with a
+    // `pub fn main` in `m`), so a second value named `main` anywhere could
+    // become the entry point without being `cx.main`. (Imports under the name
+    // `main` are rejected in `check_use_tree`.)
+    for &ldef in &all_defs {
+        let def = ldef.to_def_id();
+        if Some(def) == cx.main || harness_generated(tcx, def) {
+            continue;
+        }
+        let named_value = matches!(
+            tcx.def_kind(def),
+            DefKind::Fn | DefKind::Const { .. } | DefKind::Static { .. } | DefKind::Struct | DefKind::Variant | DefKind::Ctor(..)
+        );
+        if named_value && tcx.opt_item_name(def).map_or(false, |n| n.as_str() == "main") {
+            cx.diag(
+                tcx.def_span(def),
+                "CAP003",
+                "only the crate-root `fn main` may be named `main`: rustc finds the entry point by that name, also through imports (rule 3)".to_string(),
+                "rename this item; the entry point is the `fn main` at the top level of the file".to_string(),
+            );
+        }
+    }
+    // Fail closed on the entry point rustc itself chose: it must be that function.
+    if let Some(m) = cx.main {
+        let plain = m.is_local()
+            && matches!(tcx.def_kind(m), DefKind::Fn)
+            && tcx.parent(m).is_crate_root()
+            && tcx.item_name(m).as_str() == "main"
+            && !tcx.def_span(m).from_expansion();
+        if !plain {
+            cx.diag(
+                tcx.def_span(m),
+                "CAP003",
+                "the entry point of the program is not a `fn main` written at the top level of the file (rule 3)".to_string(),
+                "write `fn main()` at the top level of the file".to_string(),
+            );
+        }
+    }
+    // A `#[test]` function is an entry point too: libtest calls
+    // `Termination::report` on what it returns. A `Result` would have its
+    // error printed (its `Debug` impl run) after the function has returned, and
+    // a `Status` would decide whether the test passes. Tests return `()`.
+    let mut tests: Vec<DefId> = cx.test_fns.iter().copied().collect();
+    tests.sort_by_key(|d| tcx.def_span(*d).lo());
+    for t in tests {
+        let sig = tcx.fn_sig(t).instantiate_identity().skip_norm_wip().skip_binder();
+        if !cx.norm(cx.env_of(t), sig.output()).is_unit() {
+            cx.diag(
+                tcx.def_span(t),
+                "AMB001",
+                "a `#[test]` function must return `()`: for any other type the test harness calls `Termination::report` on the value after the function has returned, which prints an error to ambient stderr through its Debug impl, or lets a `Status` decide the outcome of the test (rule 3)".to_string(),
+                "assert on the result inside the test (`assert!(r.is_ok())`) and return nothing".to_string(),
+            );
+        }
+    }
     if let Some(m) = cx.main {
         let sig = tcx.fn_sig(m).instantiate_identity().skip_norm_wip().skip_binder();
-        if !sig.output().is_unit() {
+        let is_status = match cx.norm(cx.env_of(m), sig.output()).kind() {
+            ty::Adt(adt, _) => cx.is_argot(adt.did()) && key_of(tcx, adt.did()) == "argot_std::Status",
+            _ => false,
+        };
+        if !sig.output().is_unit() && !is_status {
             cx.diag(
                 tcx.def_span(m),
                 "AMB001",
-                "`fn main` must return `()`: for any other type std prints the error to ambient stderr and runs its Debug impl after `main` has returned, outside every effect set (rule 3)".to_string(),
-                "match on the result in `main` and report it through `root.console`".to_string(),
+                "`fn main` must return `()` or `Status`: for any other type std prints the error to ambient stderr and runs its Debug impl after `main` has returned, outside every effect set (rule 3)".to_string(),
+                "match on the result in `main`, report it through `root.console`, and return `root.exit.code(n)` from `fn main() -> Status` for a non-zero exit status".to_string(),
             );
         }
     }

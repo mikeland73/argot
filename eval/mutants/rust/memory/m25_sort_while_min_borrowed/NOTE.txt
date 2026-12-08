@@ -1,0 +1,2 @@
+class: memory
+planted violation: low points at an element of temps; temps is sorted in place while low is still used

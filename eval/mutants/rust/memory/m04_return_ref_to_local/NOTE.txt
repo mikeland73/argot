@@ -1,0 +1,2 @@
+class: memory
+planted violation: label() returns a reference into a String that is freed when the function returns

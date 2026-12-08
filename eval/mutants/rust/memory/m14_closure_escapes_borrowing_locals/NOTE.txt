@@ -1,0 +1,2 @@
+class: memory
+planted violation: the returned closure borrows factor and offset from a stack frame that no longer exists

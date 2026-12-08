@@ -1,0 +1,2 @@
+class: memory
+planted violation: match moves the String payload out of the event, then the event is borrowed whole

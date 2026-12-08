@@ -1,0 +1,2 @@
+class: memory
+planted violation: moves the Box out of self.top through &mut self, leaving self.top pointing at freed memory

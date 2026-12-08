@@ -1,0 +1,2 @@
+class: memory
+planted violation: smooth() is given a &mut window and a & source that are overlapping ranges of the same array, so it reads cells it is rewriting

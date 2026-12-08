@@ -4,12 +4,16 @@ Capabilities are argot_std types passed as parameters; fork-join is par_map.
 
 API used (prototypes/rust-subset/argot_std/src/lib.rs; exercised against the
 real checker by `stage0.py argot-rs`, see eval/reports/stage0-argot-rs.md):
-  root() -> Root { dir: Dir, net: Net, clock: Clock, console: Console }
+  root() -> Root { dir: Dir, net: Net, clock: Clock, console: Console, exit: Exit }
+  Root::mem_dir() -> Dir (in-memory)
   Dir::{read_to_string, write, read_only}; DirRead::read_to_string (Sync)
   Net::send(host, bytes); Clock::now() -> u64
   Console::println(&str); Console::read_line() -> Option<String>
   par_map(&[T], |&T| -> R) -> Vec<R>, F: Sync
-  all backends but the console are in-memory mocks: the directory starts
+  root.dir is the real working directory (since the Stage 0 conformance work),
+  and corpus programs run concurrently in one working directory, so the file
+  slots live in an in-memory directory, `root.mem_dir()`: the same type `Dir`,
+  the same effect labels and the same Sync split as root.dir.  It starts
   empty, so main writes the four file slots (f0..f3 = 10..13) before the
   program body; the mock clock counts from 0 and the IR's from 100, so a
   reading is rendered as `now() + 100`.
@@ -53,7 +57,7 @@ WITH_CAP = {
 }
 
 MAIN_OPEN = '''let root = root();
-let fs = &root.dir;
+let fs = &root.mem_dir();
 let net = &root.net;
 let clock = &root.clock;
 let console = &root.console;

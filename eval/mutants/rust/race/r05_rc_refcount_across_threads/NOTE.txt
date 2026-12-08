@@ -1,0 +1,2 @@
+class: race
+planted violation: an Rc (non-atomic reference count) is cloned into and dropped by several threads at once

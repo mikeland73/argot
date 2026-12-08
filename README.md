@@ -4,7 +4,7 @@ A programming language written and read only by coding agents.
 
 Website: [argotlang.com](https://argotlang.com)
 
-Status: early prototypes. Three prototypes and Stage 0 of the evaluation harness exist; no prototype has passed Stage 0 and nothing has been measured with a model yet.
+Status: early prototypes. Three prototypes and Stage 0 of the evaluation harness exist. The Rust-subset prototype passes Stage 0 on a 1,000-program corpus (the evaluation plan asks for 10,000); nothing has been measured with a model yet.
 
 ## Goals
 
@@ -36,6 +36,6 @@ Tooling is pinned with [devbox](https://www.jetify.com/devbox); run commands as 
 
 ## Next steps
 
-1. Write the conformance implementations and hand-written mutants that Stage 0 still requires for each prototype.
-2. Run Stage 0 against the value-text prototype.
+1. Run Stage 0 against the value-text prototype.
+2. Build the Stage 1 pieces that are still stubs (container, agents, oracles).
 3. Run Stage 1 on the dev task set and decide what advances.

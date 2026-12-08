@@ -1,0 +1,2 @@
+class: race
+planted violation: both scoped threads call a &mut self method on the same Stats value

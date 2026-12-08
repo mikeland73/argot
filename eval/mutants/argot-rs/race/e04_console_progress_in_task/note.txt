@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks print progress on the Console; the order of output lines depends on the schedule

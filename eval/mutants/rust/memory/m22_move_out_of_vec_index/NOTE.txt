@@ -1,0 +1,2 @@
+class: memory
+planted violation: moves a String out of names[0], leaving the Vec owning a freed element (double free on drop)

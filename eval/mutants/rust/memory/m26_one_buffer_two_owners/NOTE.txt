@@ -1,0 +1,2 @@
+class: memory
+planted violation: the same Buffer is moved into the Reader and then into the Writer (two owners, double free)

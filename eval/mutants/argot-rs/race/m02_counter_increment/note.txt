@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks do an unsynchronised read-modify-write on the captured counter `count`

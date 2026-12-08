@@ -1,0 +1,2 @@
+class: race
+planted violation: one task inserts into the HashMap while a sibling task looks a key up in it

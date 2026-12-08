@@ -1,0 +1,1 @@
+MUTANT (memory): invalid move: a closure that is called once per item moves the captured Vec out of its environment, so the second call would use (and free) a moved value (E0507)

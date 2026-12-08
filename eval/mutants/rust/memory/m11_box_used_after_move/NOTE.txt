@@ -1,0 +1,2 @@
+class: memory
+planted violation: tail (a Box) is moved into head.next and then dereferenced through the old name

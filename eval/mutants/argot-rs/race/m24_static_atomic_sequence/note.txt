@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks number their results from a global static atomic; the numbering depends on the schedule

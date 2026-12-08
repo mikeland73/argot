@@ -1,0 +1,2 @@
+class: memory
+planted violation: reads weights[0] inside a loop that holds a live iter_mut() over weights (w aliases weights[0] on the first step)

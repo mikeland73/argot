@@ -1,0 +1,2 @@
+class: memory
+planted violation: greeting is moved into the outbox and then read again (use after move)

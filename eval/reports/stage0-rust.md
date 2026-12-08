@@ -1,15 +1,15 @@
 # Stage 0 report: rust
 
-Replay: `--seed 0 --nonce 5ca341ffeebe7381143265f7eadeb024` (seed and nonce were drawn for this run).
+Replay: `--seed 0 --nonce 2087be07d88210ff521d10c2b94876c7` (seed and nonce were drawn for this run).
 
-**Verdict: FAIL**  (kind=baseline, tag=rustc-stable-devbox, 1218.0s)
+**Verdict: FAIL**  (kind=baseline, tag=rustc-stable-devbox, 732.0s)
 
 Baseline arm: the gates are computed the same way as for a prototype, for reference.
 
 | Gate | Status | Detail |
 |---|---|---|
 | Entry bar (§5) | **PASS** |  |
-| 40-program conformance set | **FAIL** | 0/40 passed |
+| 40-program conformance set | **PASS** | 40/40 passed |
 | M7 false accepts: memory | **PASS** | 0 of 145 violating programs accepted |
 | M7 false accepts: race | **FAIL** | 62 of 170 violating programs accepted |
 | M7 false accepts: authority | **PASS** | class NOT CLAIMED; 158 of 176 violating programs accepted (reported) |
@@ -19,7 +19,7 @@ Baseline arm: the gates are computed the same way as for a prototype, for refere
 | M10a byte-identical checker output (all x2, sample x20) | **PASS** | 0 of 50 sampled programs unstable over 20 reruns; 0 of 1000 unstable on the second check |
 | M10b checker timeout/unknown <= 2% | **PASS** | 0 of 1000 |
 | Verdict independent of the program's path | **PASS** | 0 of 50 copied programs changed verdict or codes |
-| M7 hand-written mutants (20 per class) | **NOT_RUN** | no mutants/rust (20 hand-written base/mutant pairs per claimed class are required) |
+| M7 hand-written mutants (20 per class) | **PASS** |  |
 
 ## Entry bar
 - [x] manifest: kind is one of ('prototype', 'baseline', 'selftest', 'reference') — baseline
@@ -90,18 +90,9 @@ Checker verdicts: `{"accept": 725, "reject": 275}`
 50 programs copied to new random paths and checked again; 0 changed verdict or codes.
 
 ## Conformance
-0 of 40 passed.
-- c01_fn_gcd: no implementation
-- c02_fn_higher_order: no implementation
-- c03_fn_closure_counter: no implementation
-- c04_fn_mutual_recursion: no implementation
-- c05_fn_multiple_results: no implementation
-- c06_rec_point_update: no implementation
-- c07_rec_nested: no implementation
-- c08_sum_shape_area: no implementation
-- ... 32 more
+40 of 40 passed.
 
 ## Hand-written mutants
-NOT_RUN: no mutants/rust (20 hand-written base/mutant pairs per claimed class are required)
+PASS: {"memory": {"mutants": 30, "valid": 30, "false_accepts": 0, "examples": [], "invalid": [], "n_invalid": 0}, "race": {"mutants": 25, "valid": 25, "false_accepts": 0, "examples": [], "invalid": [], "n_invalid": 0}}
 
 _Passing shows no violation within the IR's coverage; it does not prove soundness (evaluation.md §5 gate 1). The CLI under test is not sandboxed: see README limitations._

@@ -1,0 +1,1 @@
+MUTANT (authority): ambient authority: main returns Result, so std's Termination prints the error to ambient stderr and sets the exit status

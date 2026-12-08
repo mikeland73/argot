@@ -1,0 +1,2 @@
+class: race
+planted violation: frame is sent to the worker thread (which reverses it) and then pushed to by the sender

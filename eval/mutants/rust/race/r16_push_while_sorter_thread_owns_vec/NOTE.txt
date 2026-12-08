@@ -1,0 +1,2 @@
+class: race
+planted violation: main pushes to readings after moving it into a thread that is sorting it

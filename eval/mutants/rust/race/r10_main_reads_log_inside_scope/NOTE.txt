@@ -1,0 +1,2 @@
+class: race
+planted violation: the spawning thread reads log.len() while the worker task is still pushing to log

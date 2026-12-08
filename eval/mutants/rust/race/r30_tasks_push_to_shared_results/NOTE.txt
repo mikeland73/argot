@@ -1,0 +1,2 @@
+class: race
+planted violation: every task pushes its chunk sum onto the one shared results Vec concurrently

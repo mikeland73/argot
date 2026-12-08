@@ -1,0 +1,1 @@
+MUTANT (memory): use after free: `active` borrows current.name, `current` is overwritten (old value dropped), then `active` is read (E0506)

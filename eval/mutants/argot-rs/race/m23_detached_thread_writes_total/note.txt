@@ -1,0 +1,1 @@
+MUTANT (race): one added std::thread::spawn: a detached thread adds into the local `total` while the spawning function goes on to read and return it (read-write data race)

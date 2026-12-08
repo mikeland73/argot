@@ -1,0 +1,1 @@
+MUTANT (race): par_map tasks send on the Net capability; the order of packets on the wire depends on the schedule

@@ -260,6 +260,7 @@ const ARGOT: &[(&str, Option<&str>)] = &[
     ("argot_std::root", Some("root.mint")),
     ("argot_std::Root::table", Some("root.mint")),
     ("argot_std::Root::declass", Some("root.mint")),
+    ("argot_std::Root::mem_dir", Some("root.mint")),
     ("argot_std::Dir::read_to_string", Some("fs.read")),
     ("argot_std::Dir::list", Some("fs.read")),
     ("argot_std::Dir::write", Some("fs.write")),
@@ -271,7 +272,17 @@ const ARGOT: &[(&str, Option<&str>)] = &[
     ("argot_std::Net::sent", Some("net.recv")),
     ("argot_std::Clock::now", Some("clock.now")),
     ("argot_std::Console::println", Some("console.write")),
+    ("argot_std::Console::print", Some("console.write")),
+    ("argot_std::Console::eprintln", Some("console.err")),
     ("argot_std::Console::read_line", Some("console.read")),
+    ("argot_std::Console::read_line_raw", Some("console.read")),
+    ("argot_std::Console::read_bytes", Some("console.read")),
+    // Minting a `Status` is the effect: it is the only way to one, and a
+    // `Status` does something only as the value `main` returns.
+    ("argot_std::Exit::ok", Some("proc.exit")),
+    ("argot_std::Exit::fail", Some("proc.exit")),
+    ("argot_std::Exit::code", Some("proc.exit")),
+    ("argot_std::Exit::is_reserved", None),
     ("argot_std::Table::get", Some("table.read")),
     ("argot_std::Table::len", Some("table.read")),
     ("argot_std::Table::insert", Some("table.write")),
@@ -295,13 +306,14 @@ pub fn effects_of_cap(name: &str) -> &'static [&'static str] {
         "DirRead" => &["fs.read"],
         "Net" => &["net.send", "net.recv"],
         "Clock" => &["clock.now"],
-        "Console" => &["console.write", "console.read"],
+        "Console" => &["console.write", "console.read", "console.err"],
+        "Exit" => &["proc.exit"],
         "Table" => &["table.read", "table.write"],
         "TableRead" => &["table.read"],
         "Declass" => &["declassify"],
         "Root" => &[
-            "root.mint", "fs.read", "fs.write", "net.send", "net.recv", "clock.now", "console.write", "console.read", "table.read",
-            "table.write", "declassify",
+            "root.mint", "fs.read", "fs.write", "net.send", "net.recv", "clock.now", "console.write", "console.read",
+            "console.err", "proc.exit", "table.read", "table.write", "declassify",
         ],
         _ => &[],
     }
@@ -411,7 +423,7 @@ pub fn banned(key: &str) -> Option<(&'static str, &'static str, &'static str)> {
             return Some((
                 "AMB001",
                 "no ambient authority (rule 3)",
-                "take a capability parameter from main: dir: &DirRead / &Dir, net: &Net, clock: &Clock, console: &Console",
+                "take a capability parameter from main: dir: &DirRead / &Dir, net: &Net, clock: &Clock, console: &Console (stdin, stdout, stderr), exit: &Exit (exit status: `fn main() -> Status`)",
             ));
         }
     }

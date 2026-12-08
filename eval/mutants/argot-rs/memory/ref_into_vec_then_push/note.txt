@@ -1,0 +1,1 @@
+MUTANT (memory): use after realloc: `best` borrows an element, the Vec is pushed to (may reallocate), then `best` is read (E0502)

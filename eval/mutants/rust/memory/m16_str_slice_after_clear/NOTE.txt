@@ -1,0 +1,2 @@
+class: memory
+planted violation: cmd is a slice into line; line is cleared and overwritten while cmd is still used
